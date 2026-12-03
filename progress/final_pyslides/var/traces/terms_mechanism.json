@@ -1,0 +1,297 @@
+{
+  "files": {
+    "terms_mechanism.py": "from edtrace import text\nfrom terms_parts import effect_vs_mechanism, before_after, label_gallery, paper_to_label  # @hide\n\n\ndef main():\n    text('## What is a mechanism?')\n    text('A mutation has an **effect**: how much binding changes. Its **mechanism** is the reason: which interaction of the residue the substitution changes.')\n    text(effect_vs_mechanism())\n    text(before_after())\n    text('- Drawn from the coordinates of PDB 1A22. The mutant side is the wild type with the atoms alanine lacks removed; its own structure was not solved.')\n    text('## The eight mechanism labels')\n    text('We use these eight labels. Every record gets one or more of them, the primary one first.')\n    text(label_gallery())\n    text('## Why we need it')\n    text(paper_to_label())\n    text('- Papers give the reason in prose. A label makes the 1,133 records of the table comparable and searchable.')\n    text('- Curators assign it by reading each paper, which is slow and does not reach new papers.')\n    text(\"- It is what the pipeline predicts and is scored on: its first label has to match the curators' primary mechanism.\")\n"
+  },
+  "hidden_line_numbers": {
+    "terms_mechanism.py": [
+      2
+    ]
+  },
+  "steps": [
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 5,
+          "function_name": "main",
+          "code": "def main():"
+        }
+      ],
+      "env": {},
+      "renderings": []
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 6,
+          "function_name": "main",
+          "code": "text('## What is a mechanism?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## What is a mechanism?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 7,
+          "function_name": "main",
+          "code": "text('A mutation has an **effect**: how much binding changes. Its **mechanism** is the reason: which interaction of the residue the substitution changes.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "A mutation has an **effect**: how much binding changes. Its **mechanism** is the reason: which interaction of the residue the substitution changes.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 8,
+          "function_name": "main",
+          "code": "text(effect_vs_mechanism())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 228\" role=\"img\" aria-label=\"A mutation has an effect, how much binding changes, and a mechanism, the interaction that explains it\"><g class=\"fl-c-rose\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"76\" width=\"190\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"102\">Mutation</text><text class=\"fl-s\" x=\"13\" y=\"121\">Asp164 \u2192 Ala, in the</text><text class=\"fl-s\" x=\"13\" y=\"138\">receptor (D364A)</text></g><g class=\"fl-c-coral\"><path class=\"fl-tip\" d=\"M290 48l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"276\" y=\"40\">what?</text><path class=\"fl-link\" d=\"M190 114C240 114 240 48 284 48\"/></g><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M290 180l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"276\" y=\"198\">why?</text><path class=\"fl-link\" d=\"M190 114C240 114 240 180 284 180\"/></g><g class=\"fl-c-coral\"><rect class=\"fl-n fl-n-step\" x=\"290\" y=\"10\" width=\"330\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"303\" y=\"36\">Effect</text><text class=\"fl-s\" x=\"303\" y=\"55\">binding weakens by about 1.5 kcal/mol</text><text class=\"fl-s\" x=\"303\" y=\"72\">measured in the laboratory</text></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-step\" x=\"290\" y=\"142\" width=\"330\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"303\" y=\"168\">Mechanism</text><text class=\"fl-s\" x=\"303\" y=\"187\">the charged contact with Arg64 of the</text><text class=\"fl-s\" x=\"303\" y=\"204\">hormone is lost</text></g><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M700 180l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M620 180H694\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"700\" y=\"146\" width=\"210\" height=\"68\" rx=\"9\"/><text class=\"fl-t\" x=\"713\" y=\"176\">Mechanism label</text><text class=\"fl-s\" x=\"713\" y=\"196\">electrostatic</text></g><text class=\"fl-s\" x=\"700\" y=\"52\">The effect is a number. The mechanism is the</text><text class=\"fl-s\" x=\"700\" y=\"70\">interaction behind it, and it is what we label.</text></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 9,
+          "function_name": "main",
+          "code": "text(before_after())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 262\" role=\"img\" aria-label=\"Before the substitution Asp164 and Arg64 form a charged pair 2.9 angstrom apart; alanine has no charged group to pair with Arg64\"><g class=\"fl-c-blue\"><rect class=\"fl-n fl-zoombox\" x=\"0\" y=\"0\" width=\"480\" height=\"262\" rx=\"10\"/><text class=\"fl-v\" x=\"16\" y=\"28\">Wild type: Asp164</text></g><g class=\"fl-site\" transform=\"translate(83.6 50.0) scale(1.3)\"><path class=\"sb\" d=\"M0.0 100.2L30.5 95.3\"/><path class=\"sb\" d=\"M30.5 95.3L61.1 80.0\"/><path class=\"sb\" d=\"M61.1 80.0L91.1 72.0\"/><path class=\"sb\" d=\"M91.1 72.0L115.5 50.1\"/><path class=\"sb\" d=\"M115.5 50.1L123.9 18.1\"/><path class=\"sb\" d=\"M123.9 18.1L111.1 4.5\"/><path class=\"sb\" d=\"M123.9 18.1L146.1 0.0\"/><path class=\"sb\" d=\"M240.6 107.2L205.1 94.8\"/><path class=\"sb\" d=\"M205.1 94.8L207.1 77.0\"/><path class=\"sb\" d=\"M207.1 77.0L235.4 64.2\"/><path class=\"sb\" d=\"M207.1 77.0L180.4 75.5\"/><path class=\"sd\" d=\"M115.5 50.1L180.4 75.5\"/><text class=\"sdt\" x=\"144.3\" y=\"49.3\">2.9 \u00c5</text><path class=\"sd\" d=\"M146.1 0.0L180.4 75.5\"/><text class=\"sdt\" x=\"172.1\" y=\"24.9\">3.3 \u00c5</text><circle class=\"sa sC\" cx=\"0.0\" cy=\"100.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"30.5\" cy=\"95.3\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"61.1\" cy=\"80.0\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"91.1\" cy=\"72.0\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"115.5\" cy=\"50.1\" r=\"8\"/><circle class=\"sa sC\" cx=\"123.9\" cy=\"18.1\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"111.1\" cy=\"4.5\" r=\"8\"/><circle class=\"sa sN\" cx=\"146.1\" cy=\"0.0\" r=\"8\"/><circle class=\"sa sC\" cx=\"240.6\" cy=\"107.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"205.1\" cy=\"94.8\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"207.1\" cy=\"77.0\" r=\"6.5\"/><circle class=\"sa sO\" cx=\"235.4\" cy=\"64.2\" r=\"8\"/><circle class=\"sa sO\" cx=\"180.4\" cy=\"75.5\" r=\"8\"/><circle class=\"sg sg-plus\" cx=\"99.3\" cy=\"28.5\" r=\"9\"/><text class=\"sgt sg-plus\" x=\"99.3\" y=\"33.0\">+</text><circle class=\"sg sg-minus\" cx=\"229.3\" cy=\"86.3\" r=\"9\"/><text class=\"sgt sg-minus\" x=\"229.3\" y=\"90.8\">\u2212</text></g><text class=\"fl-t\" x=\"16\" y=\"228\">Arg64 of the hormone</text><text class=\"fl-t\" x=\"464\" y=\"228\" text-anchor=\"end\">Asp164 of the receptor</text><text class=\"fl-s\" x=\"16\" y=\"249\">A charged pair, 2.9 \u00c5 apart</text><g class=\"fl-c-rose\"><rect class=\"fl-n fl-zoombox\" x=\"570\" y=\"0\" width=\"480\" height=\"262\" rx=\"10\"/><text class=\"fl-v\" x=\"586\" y=\"28\">Mutant: Ala164</text></g><g class=\"fl-site\" transform=\"translate(653.6 50.0) scale(1.3)\"><path class=\"sb\" d=\"M0.0 100.2L30.5 95.3\"/><path class=\"sb\" d=\"M30.5 95.3L61.1 80.0\"/><path class=\"sb\" d=\"M61.1 80.0L91.1 72.0\"/><path class=\"sb\" d=\"M91.1 72.0L115.5 50.1\"/><path class=\"sb\" d=\"M115.5 50.1L123.9 18.1\"/><path class=\"sb\" d=\"M123.9 18.1L111.1 4.5\"/><path class=\"sb\" d=\"M123.9 18.1L146.1 0.0\"/><path class=\"sb\" d=\"M240.6 107.2L205.1 94.8\"/><circle class=\"sa sC\" cx=\"0.0\" cy=\"100.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"30.5\" cy=\"95.3\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"61.1\" cy=\"80.0\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"91.1\" cy=\"72.0\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"115.5\" cy=\"50.1\" r=\"8\"/><circle class=\"sa sC\" cx=\"123.9\" cy=\"18.1\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"111.1\" cy=\"4.5\" r=\"8\"/><circle class=\"sa sN\" cx=\"146.1\" cy=\"0.0\" r=\"8\"/><circle class=\"sa sC\" cx=\"240.6\" cy=\"107.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"205.1\" cy=\"94.8\" r=\"6.5\"/><circle class=\"sg sg-plus\" cx=\"99.3\" cy=\"28.5\" r=\"9\"/><text class=\"sgt sg-plus\" x=\"99.3\" y=\"33.0\">+</text></g><text class=\"fl-t\" x=\"586\" y=\"228\">Arg64 of the hormone</text><text class=\"fl-t\" x=\"1034\" y=\"228\" text-anchor=\"end\">Ala164 of the receptor</text><text class=\"fl-s\" x=\"586\" y=\"249\">No charged group left to pair with Arg64</text><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M564 131l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M486 131H558\"/></g><g class=\"fl-c-rose\"><text class=\"fl-lab\" x=\"525\" y=\"119\" style=\"text-anchor:middle\">D \u2192 A</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 10,
+          "function_name": "main",
+          "code": "text('- Drawn from the coordinates of PDB 1A22. The mutant side is the wild type with the atoms alanine lacks removed; its own structure was not solved.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Drawn from the coordinates of PDB 1A22. The mutant side is the wild type with the atoms alanine lacks removed; its own structure was not solved.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 11,
+          "function_name": "main",
+          "code": "text('## The eight mechanism labels')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## The eight mechanism labels",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 12,
+          "function_name": "main",
+          "code": "text('We use these eight labels. Every record gets one or more of them, the primary one first.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "We use these eight labels. Every record gets one or more of them, the primary one first.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 13,
+          "function_name": "main",
+          "code": "text(label_gallery())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"tm-grid tm-row\"><div class=\"tm-card fl-c-blue\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"x-blue t\" cx=\"17\" cy=\"20\" r=\"11\"/><circle class=\"x-red t\" cx=\"55\" cy=\"20\" r=\"11\"/><path class=\"d\" d=\"M29 20h14\"/><path class=\"x-blue k\" d=\"M12 20h10M17 15v10\"/><path class=\"x-red k\" d=\"M50 20h10\"/></svg></div><strong>Electrostatic</strong></div><div class=\"tm-card fl-c-teal\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"x-blue t\" cx=\"13\" cy=\"20\" r=\"9\"/><text class=\"x-blue\" x=\"13\" y=\"23.5\" text-anchor=\"middle\">N</text><path d=\"M22 20h7\"/><circle class=\"w\" cx=\"34\" cy=\"20\" r=\"5\"/><path class=\"d k\" d=\"M41 20h9\"/><circle class=\"x-red t\" cx=\"59\" cy=\"20\" r=\"9\"/><text class=\"x-red\" x=\"59\" y=\"23.5\" text-anchor=\"middle\">O</text></svg></div><strong>Hydrogen bonding</strong></div><div class=\"tm-card fl-c-gold\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"24\" cy=\"13\" r=\"8.5\"/><circle class=\"t\" cx=\"19\" cy=\"27\" r=\"8.5\"/><circle class=\"t\" cx=\"33\" cy=\"23\" r=\"8.5\"/><circle class=\"w\" cx=\"47\" cy=\"13\" r=\"8.5\"/><circle class=\"w\" cx=\"52\" cy=\"27\" r=\"8.5\"/></svg></div><strong>Hydrophobic</strong></div><div class=\"tm-card fl-c-magenta\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><path class=\"t\" d=\"M37 15l-5 8.7h-10l-5-8.7 5-8.7h10z\"/><circle cx=\"27\" cy=\"15\" r=\"4.5\"/><path class=\"w\" d=\"M56 25l-5 8.7h-10l-5-8.7 5-8.7h10z\"/><circle cx=\"46\" cy=\"25\" r=\"4.5\"/></svg></div><strong>Aromatic</strong></div><div class=\"tm-card fl-c-coral\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"27\" cy=\"23\" r=\"12\"/><circle class=\"w\" cx=\"45\" cy=\"23\" r=\"12\"/><path class=\"a n\" d=\"M36 15.1A12 12 0 0 1 36 30.9A12 12 0 0 1 36 15.1z\"/><path class=\"k\" d=\"M36 3v6M29 4l2.5 5M43 4l-2.5 5\"/></svg></div><strong>Steric</strong></div><div class=\"tm-card fl-c-green\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><path class=\"k\" d=\"M8 27C20 27 22 9 36 9S54 25 64 21\"/><path class=\"d\" d=\"M8 27C22 30 28 31 38 27S56 35 64 33\"/><path d=\"M36 13v9M33 19l3 3 3-3\"/></svg></div><strong>Conformational</strong></div><div class=\"tm-card fl-c-indigo\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"17\" cy=\"20\" r=\"9.5\"/><text x=\"17\" y=\"23.5\" text-anchor=\"middle\">S</text><path class=\"k\" d=\"M27 20h18\"/><circle class=\"t\" cx=\"55\" cy=\"20\" r=\"9.5\"/><text x=\"55\" y=\"23.5\" text-anchor=\"middle\">S</text></svg></div><strong>Covalent or metal</strong></div><div class=\"tm-card fl-c-slate\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"a n\" cx=\"24\" cy=\"20\" r=\"3.5\"/><circle class=\"a n\" cx=\"36\" cy=\"20\" r=\"3.5\"/><circle class=\"a n\" cx=\"48\" cy=\"20\" r=\"3.5\"/></svg></div><strong>Other</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 14,
+          "function_name": "main",
+          "code": "text('## Why we need it')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Why we need it",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 15,
+          "function_name": "main",
+          "code": "text(paper_to_label())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 108\" role=\"img\" aria-label=\"By hand, a curator reads the sentence in the paper and writes a short tag, which maps to one of eight mechanism labels\"><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"8\" width=\"400\" height=\"92\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"42\">A sentence in a paper</text><text class=\"fl-s\" x=\"13\" y=\"61\">\u201chGH Arg64 interacts with Asp164 and</text><text class=\"fl-s\" x=\"13\" y=\"78\">Glu44 of the receptor.\u201d</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M462 54l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M400 54H456\"/></g><g class=\"fl-c-slate\"><rect class=\"fl-n fl-n-data\" x=\"462\" y=\"8\" width=\"262\" height=\"92\" rx=\"9\"/><text class=\"fl-t\" x=\"475\" y=\"42\">A curator's tag</text><text class=\"fl-s\" x=\"475\" y=\"61\">a few words per mutation;</text><text class=\"fl-s\" x=\"475\" y=\"78\">74 different tags in the table</text></g><g class=\"fl-c-slate\"><path class=\"fl-tip\" d=\"M786 54l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M724 54H780\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"786\" y=\"8\" width=\"264\" height=\"92\" rx=\"9\"/><text class=\"fl-t\" x=\"799\" y=\"42\">A mechanism label</text><text class=\"fl-s\" x=\"799\" y=\"61\">one of 8, the same for every</text><text class=\"fl-s\" x=\"799\" y=\"78\">record: electrostatic</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 16,
+          "function_name": "main",
+          "code": "text('- Papers give the reason in prose. A label makes the 1,133 records of the table comparable and searchable.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Papers give the reason in prose. A label makes the 1,133 records of the table comparable and searchable.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 17,
+          "function_name": "main",
+          "code": "text('- Curators assign it by reading each paper, which is slow and does not reach new papers.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Curators assign it by reading each paper, which is slow and does not reach new papers.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mechanism.py",
+          "line_number": 18,
+          "function_name": "main",
+          "code": "text(\"- It is what the pipeline predicts and is scored on: its first label has to match the curators' primary mechanism.\")"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- It is what the pipeline predicts and is scored on: its first label has to match the curators' primary mechanism.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1625 @@
+{
+  "files": {
+    "final.py": "from edtrace import text  # @hide\nfrom pipeline_parts import flow_input, flow_processing, flow_output  # @hide\nfrom final_parts import demo_link, part_banner, section, harness_flow, title_block, question, term, terms_figure, mechanism_labels, analogy, keyword_example, keyword_rule, structure_flow, retrieval_flow, retrieval_results, setup_flow, quote_kinds, lists, systems_chart, structure_chart, routes_chart, statement_chart  # @hide\n# @hide\n# @hide\ndef main():  # @hide\n    text(title_block('MutMech: Reading the Mechanism of a Mutation out of the Literature'))\n    text(section('RQ', 'Motivation and Research Question', 'brand'))\n    text('Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.')\n    text('If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.')\n    text(question('Can an LLM agent work out the mechanism of a mutation from the literature quote alone?'))\n    text('Before the details, let us get familiar with a few terms.')\n    text(part_banner(0))\n    text(section('0.1', 'Terminology'))\n    text(terms_figure())\n    text(term('Mutation'))\n    text(term('PDB'))\n    text(term('Mechanism'))\n    text(mechanism_labels())\n    text(part_banner(1))\n    text(section('1.1', 'What the Harness Does'))\n    text('From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.')\n    text(harness_flow())\n    text('- Only one step calls the LLM agent. Every other step is a tool that calls no model.')\n    text(demo_link())\n    text(part_banner(2))\n    text(section('2.1', 'Setup: The Task and How We Score It'))\n    text('A paper is many quotes put together, so we start with one quote at a time.')\n    text('The task: given a quote and the mutation it describes, name the mechanism.')\n    text(setup_flow())\n    text('- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.')\n    text(section('2.2', 'Dataset'))\n    text('The dataset is 500 records, each a quote with its mutation and PDB entry.')\n    text('Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.')\n    text(analogy())\n    text('Counted over the 500 quotes:')\n    text(quote_kinds())\n    text(section('2.3', 'Baseline 1: The Keyword Rule'))\n    text('Given this range of complexity, we start with the simplest case.')\n    text('If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?')\n    text(keyword_rule())\n    text(keyword_example(found=True))\n    text('- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.')\n    text(section('2.4', 'Baseline 2: A Single Agent'))\n    text('But the keyword rule cannot handle a quote like this one:')\n    text(keyword_example(found=False))\n    text('So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?')\n    text(systems_chart(only=('Keyword rule', 'Single agent'), hot=None))\n    text('- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.')\n    text(section('2.5', 'Improved Method: Adding the Structure'))\n    text('When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.')\n    text(structure_flow())\n    text(structure_chart())\n    text(section('2.6', 'Routing: Each Method Where It Works'))\n    text('In the end we route: what the quote names decides which method reads it.')\n    text(routes_chart())\n    text(section('2.7', 'Results'))\n    text(systems_chart(only=('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')))\n    text('- **83.8% right, 419 of 500**, with a model call on about a third of the records.')\n    text('- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.')\n    text(section('2.8', 'Why the Quote Alone Is Often Not Enough'))\n    text(statement_chart())\n    text(section('2.9', 'Findings'))\n    text('We also tried more complex systems. They did not raise accuracy.')\n    text(lists(('Helped', 'green', ['Reading the keyword when the quote names one interaction', 'Asking the structure when the quote names several']), ('Did not help', 'coral', ['A reviewer agent: no label changed, about three times the tokens', 'A stricter version that could answer \"cannot tell\": 49% of its records left unanswered'])))\n    text('- When the quote is enough, skipping the model is more accurate and cheaper.')\n    text(part_banner(3))\n    text(section('3.1', 'Paper Retrieval and Mutation Extraction'))\n    text('Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.')\n    text(retrieval_flow())\n    text('Preliminary results:')\n    text(retrieval_results())\n    text(part_banner(4))\n    text(section('4.1', 'Demo: A Whole Paper'))\n    text('A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.')\n    text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))\n    text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))\n    text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))\n    text('- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.')\n    text(section('4.2', 'Limitations'))\n    text('- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.')\n    text('- New data and the structure view still need a human check.')\n"
+  },
+  "hidden_line_numbers": {
+    "final.py": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "steps": [
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 6,
+          "function_name": "main",
+          "code": "def main():  # @hide"
+        }
+      ],
+      "env": {},
+      "renderings": []
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 7,
+          "function_name": "main",
+          "code": "text(title_block('MutMech: Reading the Mechanism of a Mutation out of the Literature'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-top\"><strong>MutMech: Reading the Mechanism of a Mutation out of the Literature</strong><nav><span class=\"fl-c-brand\">Background</span><i></i><span class=\"fl-c-brand\">Agent Harness</span><i></i><span class=\"fl-c-brand\">Experiment and Findings</span><i></i><span class=\"fl-c-brand\">More Data</span><i></i><span class=\"fl-c-brand\">Demo and Limitations</span></nav><em></em></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 8,
+          "function_name": "main",
+          "code": "text(section('RQ', 'Motivation and Research Question', 'brand'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>RQ</b><span>Motivation and Research Question</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 9,
+          "function_name": "main",
+          "code": "text('Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 10,
+          "function_name": "main",
+          "code": "text('If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 11,
+          "function_name": "main",
+          "code": "text(question('Can an LLM agent work out the mechanism of a mutation from the literature quote alone?'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-q\">Can an LLM agent work out the mechanism of a mutation from the literature quote alone?</div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 12,
+          "function_name": "main",
+          "code": "text('Before the details, let us get familiar with a few terms.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Before the details, let us get familiar with a few terms.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 13,
+          "function_name": "main",
+          "code": "text(part_banner(0))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-part fl-c-brand\" data-part=\"0\"><b>0</b><div><strong>Background</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 14,
+          "function_name": "main",
+          "code": "text(section('0.1', 'Terminology'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>0.1</b><span>Terminology</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 15,
+          "function_name": "main",
+          "code": "text(terms_figure())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-termfig\"><div class=\"fl fl-fig\"><svg viewBox=\"0 0 600 300\" role=\"img\" aria-label=\"A quote in a paper is about a mutation and explains its mechanism; the PDB entry holds the structure in which the mutated residue sits\"><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"0\" width=\"600\" height=\"84\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"30\">Quote: a sentence in a paper</text><text class=\"fl-s\" x=\"13\" y=\"49\">\u201chGH Arg64 interacts with Asp164 and Glu44</text><text class=\"fl-s\" x=\"13\" y=\"66\">of the receptor.\u201d</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"0\" y=\"168\" width=\"170\" height=\"128\" rx=\"9\"/><rect class=\"fl-tb\" x=\"8\" y=\"176\" width=\"154\" height=\"60\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(41.8 182.0) scale(1.2)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"12\" y=\"260\">PDB entry</text><text class=\"fl-s\" x=\"12\" y=\"280\">1A22</text></g><g class=\"fl-c-rose\"><rect class=\"fl-node\" x=\"215\" y=\"168\" width=\"170\" height=\"128\" rx=\"9\"/><rect class=\"fl-tb\" x=\"223\" y=\"176\" width=\"154\" height=\"60\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(256.8 182.0) scale(1.2)\"><rect class=\"w\" x=\"3\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"9\" y=\"29\" text-anchor=\"middle\">N</text><rect class=\"w\" x=\"16.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"22.5\" y=\"29\" text-anchor=\"middle\">A</text><rect class=\"a n\" x=\"30.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tw\" x=\"36.0\" y=\"29\" text-anchor=\"middle\">D</text><rect class=\"w\" x=\"43.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"49.5\" y=\"29\" text-anchor=\"middle\">I</text><rect class=\"w\" x=\"57.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"63.0\" y=\"29\" text-anchor=\"middle\">Q</text><text x=\"36\" y=\"12\" text-anchor=\"middle\">D364 \u2192 A</text></g><text class=\"fl-t\" x=\"227\" y=\"260\">Mutation</text><text class=\"fl-s\" x=\"227\" y=\"280\">D364A</text></g><g class=\"fl-c-indigo\"><rect class=\"fl-node\" x=\"430\" y=\"168\" width=\"170\" height=\"128\" rx=\"9\"/><rect class=\"fl-tb\" x=\"438\" y=\"176\" width=\"154\" height=\"60\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(471.8 182.0) scale(1.2)\"><circle class=\"x-blue t\" cx=\"17\" cy=\"20\" r=\"11\"/><circle class=\"x-red t\" cx=\"55\" cy=\"20\" r=\"11\"/><path class=\"d\" d=\"M29 20h14\"/><path class=\"x-blue k\" d=\"M12 20h10M17 15v10\"/><path class=\"x-red k\" d=\"M50 20h10\"/></g><text class=\"fl-t\" x=\"442\" y=\"260\">Mechanism</text><text class=\"fl-s\" x=\"442\" y=\"280\">electrostatic</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M215 232l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M170 232H209\"/></g><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M430 232l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M385 232H424\"/></g><text class=\"fl-s fl-mid2\" x=\"192\" y=\"216\">holds</text><text class=\"fl-s fl-mid2\" x=\"407\" y=\"216\">has a</text><g class=\"fl-c-gold\"><path class=\"fl-link\" d=\"M300 84C300 126 300 126 300 161\"/><path class=\"fl-tip\" d=\"M300 168l-4.5 -8h9z\"/><text class=\"fl-lab fl-start\" x=\"309\" y=\"156\">is about</text></g><g class=\"fl-c-gold\"><path class=\"fl-link\" d=\"M480 84C480 126 515 126 515 161\"/><path class=\"fl-tip\" d=\"M515 168l-4.5 -8h9z\"/><text class=\"fl-lab fl-start\" x=\"524\" y=\"156\">explains</text></g></svg></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 16,
+          "function_name": "main",
+          "code": "text(term('Mutation'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-term fl-c-rose\"><strong>Mutation</strong>: one amino acid of a protein is replaced by another.<em>D364A: Asp at position 364 becomes Ala</em></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 17,
+          "function_name": "main",
+          "code": "text(term('PDB'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-term fl-c-blue\"><strong>PDB</strong>: the public archive of solved 3-D protein structures.<em>Entry 1A22: a hormone bound to its receptor</em></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 18,
+          "function_name": "main",
+          "code": "text(term('Mechanism'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-term fl-c-indigo\"><strong>Mechanism</strong>: why the mutation changes binding: the interaction it removes or alters.<em>Here: electrostatic</em></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 19,
+          "function_name": "main",
+          "code": "text(mechanism_labels())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-labels\"><p><b>The eight mechanism labels we use.</b> We do not go through them one by one in this talk.</p><div class=\"tm-grid tm-row\"><div class=\"tm-card fl-c-blue\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"x-blue t\" cx=\"17\" cy=\"20\" r=\"11\"/><circle class=\"x-red t\" cx=\"55\" cy=\"20\" r=\"11\"/><path class=\"d\" d=\"M29 20h14\"/><path class=\"x-blue k\" d=\"M12 20h10M17 15v10\"/><path class=\"x-red k\" d=\"M50 20h10\"/></svg></div><strong>Electrostatic</strong></div><div class=\"tm-card fl-c-teal\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"x-blue t\" cx=\"13\" cy=\"20\" r=\"9\"/><text class=\"x-blue\" x=\"13\" y=\"23.5\" text-anchor=\"middle\">N</text><path d=\"M22 20h7\"/><circle class=\"w\" cx=\"34\" cy=\"20\" r=\"5\"/><path class=\"d k\" d=\"M41 20h9\"/><circle class=\"x-red t\" cx=\"59\" cy=\"20\" r=\"9\"/><text class=\"x-red\" x=\"59\" y=\"23.5\" text-anchor=\"middle\">O</text></svg></div><strong>Hydrogen bonding</strong></div><div class=\"tm-card fl-c-gold\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"24\" cy=\"13\" r=\"8.5\"/><circle class=\"t\" cx=\"19\" cy=\"27\" r=\"8.5\"/><circle class=\"t\" cx=\"33\" cy=\"23\" r=\"8.5\"/><circle class=\"w\" cx=\"47\" cy=\"13\" r=\"8.5\"/><circle class=\"w\" cx=\"52\" cy=\"27\" r=\"8.5\"/></svg></div><strong>Hydrophobic</strong></div><div class=\"tm-card fl-c-magenta\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><path class=\"t\" d=\"M37 15l-5 8.7h-10l-5-8.7 5-8.7h10z\"/><circle cx=\"27\" cy=\"15\" r=\"4.5\"/><path class=\"w\" d=\"M56 25l-5 8.7h-10l-5-8.7 5-8.7h10z\"/><circle cx=\"46\" cy=\"25\" r=\"4.5\"/></svg></div><strong>Aromatic</strong></div><div class=\"tm-card fl-c-coral\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"27\" cy=\"23\" r=\"12\"/><circle class=\"w\" cx=\"45\" cy=\"23\" r=\"12\"/><path class=\"a n\" d=\"M36 15.1A12 12 0 0 1 36 30.9A12 12 0 0 1 36 15.1z\"/><path class=\"k\" d=\"M36 3v6M29 4l2.5 5M43 4l-2.5 5\"/></svg></div><strong>Steric</strong></div><div class=\"tm-card fl-c-green\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><path class=\"k\" d=\"M8 27C20 27 22 9 36 9S54 25 64 21\"/><path class=\"d\" d=\"M8 27C22 30 28 31 38 27S56 35 64 33\"/><path d=\"M36 13v9M33 19l3 3 3-3\"/></svg></div><strong>Conformational</strong></div><div class=\"tm-card fl-c-indigo\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"t\" cx=\"17\" cy=\"20\" r=\"9.5\"/><text x=\"17\" y=\"23.5\" text-anchor=\"middle\">S</text><path class=\"k\" d=\"M27 20h18\"/><circle class=\"t\" cx=\"55\" cy=\"20\" r=\"9.5\"/><text x=\"55\" y=\"23.5\" text-anchor=\"middle\">S</text></svg></div><strong>Covalent or metal</strong></div><div class=\"tm-card fl-c-slate\"><div class=\"tm-pic\"><svg class=\"fl-th\" viewBox=\"0 0 72 40\" aria-hidden=\"true\"><circle class=\"a n\" cx=\"24\" cy=\"20\" r=\"3.5\"/><circle class=\"a n\" cx=\"36\" cy=\"20\" r=\"3.5\"/><circle class=\"a n\" cx=\"48\" cy=\"20\" r=\"3.5\"/></svg></div><strong>Other</strong></div></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 20,
+          "function_name": "main",
+          "code": "text(part_banner(1))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-part fl-c-brand\" data-part=\"1\"><b>1</b><div><strong>Agent Harness</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 21,
+          "function_name": "main",
+          "code": "text(section('1.1', 'What the Harness Does'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>1.1</b><span>What the Harness Does</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 22,
+          "function_name": "main",
+          "code": "text('From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 23,
+          "function_name": "main",
+          "code": "text(harness_flow())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 392\" role=\"img\" aria-label=\"The harness in three panels. Input: the mutation, the PDB entry and the evidence, a quote or a paper. Pipeline: check the input, locate the evidence, then decide the mechanism by what the quote names: one interaction gives its class with no model call, several are settled by the PDB contacts, and the LLM agent reads the quote when none is named or the contacts do not settle it. Output: the mechanism label, its explanation and a view of the site on the structure\"><rect class=\"fl-panel \" x=\"0\" y=\"0\" width=\"226\" height=\"392\" rx=\"12\"/><rect class=\"fl-tag\" x=\"10\" y=\"10\" width=\"63\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"42\" y=\"25\">INPUT</text><rect class=\"fl-panel hf-mid\" x=\"260\" y=\"0\" width=\"530\" height=\"392\" rx=\"12\"/><rect class=\"fl-tag\" x=\"270\" y=\"10\" width=\"89\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"314\" y=\"25\">PIPELINE</text><rect class=\"fl-panel \" x=\"824\" y=\"0\" width=\"226\" height=\"392\" rx=\"12\"/><rect class=\"fl-tag\" x=\"834\" y=\"10\" width=\"72\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"870\" y=\"25\">OUTPUT</text><path class=\"hf-go\" d=\"M229 189.0h12v-9l15 16-15 16v-9h-12z\"/><path class=\"hf-go\" d=\"M793 189.0h12v-9l15 16-15 16v-9h-12z\"/><g class=\"fl-c-rose\"><rect class=\"fl-node\" x=\"10\" y=\"88\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"94\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 105.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"3\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"9\" y=\"29\" text-anchor=\"middle\">N</text><rect class=\"w\" x=\"16.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"22.5\" y=\"29\" text-anchor=\"middle\">A</text><rect class=\"a n\" x=\"30.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tw\" x=\"36.0\" y=\"29\" text-anchor=\"middle\">D</text><rect class=\"w\" x=\"43.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"49.5\" y=\"29\" text-anchor=\"middle\">I</text><rect class=\"w\" x=\"57.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"63.0\" y=\"29\" text-anchor=\"middle\">Q</text><text x=\"36\" y=\"12\" text-anchor=\"middle\">D364 \u2192 A</text></g><text class=\"fl-t\" x=\"85\" y=\"118\">Mutation</text><text class=\"fl-s\" x=\"85\" y=\"135\">D364A, chain B</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"10\" y=\"174\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"180\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 191.6) scale(0.7222222222222222)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"85\" y=\"204\">PDB entry</text><text class=\"fl-s\" x=\"85\" y=\"221\">1A22</text></g><g class=\"fl-c-gold\"><rect class=\"fl-node\" x=\"10\" y=\"260\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"266\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 277.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"22\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"26\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M27 10h18M27 17h14M27 24h18M27 31h10\"/></g><text class=\"fl-t\" x=\"85\" y=\"290\">Evidence</text><text class=\"fl-s\" x=\"85\" y=\"307\">a quote or a paper</text></g><g class=\"fl-c-indigo\"><rect class=\"fl-node\" x=\"834\" y=\"88\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"840\" y=\"94\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(844.0 105.6) scale(0.7222222222222222)\"><circle class=\"x-blue t\" cx=\"17\" cy=\"20\" r=\"11\"/><circle class=\"x-red t\" cx=\"55\" cy=\"20\" r=\"11\"/><path class=\"d\" d=\"M29 20h14\"/><path class=\"x-blue k\" d=\"M12 20h10M17 15v10\"/><path class=\"x-red k\" d=\"M50 20h10\"/></g><text class=\"fl-t\" x=\"909\" y=\"118\">Mechanism label</text><text class=\"fl-s\" x=\"909\" y=\"135\">electrostatic</text></g><g class=\"fl-c-coral\"><rect class=\"fl-node\" x=\"834\" y=\"174\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"840\" y=\"180\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(844.0 191.6) scale(0.7222222222222222)\"><path class=\"q\" d=\"M11 7v26\"/><rect class=\"a n\" x=\"18\" y=\"14\" width=\"38\" height=\"7\" rx=\"1.5\" opacity=\".45\"/><path d=\"M20 10h40M20 17.5h34M20 25h40M20 32h22\"/></g><text class=\"fl-t\" x=\"909\" y=\"204\">Explanation</text><text class=\"fl-s\" x=\"909\" y=\"221\">why this label</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"834\" y=\"260\" width=\"206\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"840\" y=\"266\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(844.0 277.6) scale(0.7222222222222222)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"14.1\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"909\" y=\"290\">Structure view</text><text class=\"fl-s\" x=\"909\" y=\"307\">the site in 3-D</text></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-step\" x=\"276\" y=\"54\" width=\"236\" height=\"66\" rx=\"9\"/><text class=\"fl-t\" x=\"289\" y=\"75\">Check the input</text><text class=\"fl-s\" x=\"289\" y=\"94\">the mutation matches the residue</text><text class=\"fl-s\" x=\"289\" y=\"111\">at that position in the structure</text></g><g class=\"fl-c-teal\"><circle class=\"fl-num\" cx=\"276\" cy=\"54\" r=\"10\"/><text class=\"fl-numt\" x=\"276\" y=\"58\">1</text></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M540 87l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M512 87H534\"/></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-step\" x=\"540\" y=\"54\" width=\"236\" height=\"66\" rx=\"9\"/><text class=\"fl-t\" x=\"553\" y=\"75\">Locate the evidence</text><text class=\"fl-s\" x=\"553\" y=\"94\">the sentences that name</text><text class=\"fl-s\" x=\"553\" y=\"111\">the residue</text></g><g class=\"fl-c-teal\"><circle class=\"fl-num\" cx=\"540\" cy=\"54\" r=\"10\"/><text class=\"fl-numt\" x=\"540\" y=\"58\">2</text></g><g class=\"fl-c-teal\"><path class=\"fl-link\" d=\"M560 120v14a10 10 0 0 1-10 10H379a10 10 0 0 0-10 10v62\"/><path class=\"fl-tip\" d=\"M369 226l-4.5 -8h9z\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-ask\" x=\"276\" y=\"226\" width=\"186\" height=\"66\" rx=\"9\"/><text class=\"fl-t\" x=\"289\" y=\"256\">Decide the mechanism</text><text class=\"fl-s\" x=\"289\" y=\"274\">what does the quote name?</text></g><g class=\"fl-c-indigo\"><circle class=\"fl-num\" cx=\"276\" cy=\"226\" r=\"10\"/><text class=\"fl-numt\" x=\"276\" y=\"230\">3</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M558 197l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"544\" y=\"189\">one</text><path class=\"fl-link\" d=\"M462 259C510 259 510 197 552 197\"/></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-step\" x=\"558\" y=\"172\" width=\"218\" height=\"50\" rx=\"9\"/><text class=\"fl-t\" x=\"571\" y=\"194\">Take its class</text><text class=\"fl-s\" x=\"571\" y=\"212\">no model call</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M558 259l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"544\" y=\"251\">several</text><path class=\"fl-link\" d=\"M462 259H552\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-step\" x=\"558\" y=\"234\" width=\"218\" height=\"50\" rx=\"9\"/><text class=\"fl-t\" x=\"571\" y=\"256\">PDB contacts pick one</text><text class=\"fl-s\" x=\"571\" y=\"274\">the one the residue forms</text></g><g class=\"fl-c-magenta\"><path class=\"fl-tip\" d=\"M558 343l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"544\" y=\"361\">none</text><path class=\"fl-link\" d=\"M462 259C510 259 510 343 552 343\"/></g><g class=\"fl-c-magenta\"><rect class=\"fl-n fl-n-step\" x=\"558\" y=\"312\" width=\"218\" height=\"62\" rx=\"9\"/><text class=\"fl-t\" x=\"571\" y=\"340\">LLM agent reads the quote</text><text class=\"fl-s\" x=\"571\" y=\"358\">one model call</text></g><g class=\"fl-c-blue\"><path class=\"fl-link\" d=\"M612 284C612 298 612 298 612 305\"/><path class=\"fl-tip\" d=\"M612 312l-4.5 -8h9z\"/><text class=\"fl-lab fl-start\" x=\"621\" y=\"300\">not settled</text></g><g class=\"fl-c-magenta\"><rect class=\"hf-chip\" x=\"708\" y=\"303\" width=\"60\" height=\"18\" rx=\"6\"/><text class=\"hf-chipt\" x=\"738\" y=\"316\">AGENT</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 24,
+          "function_name": "main",
+          "code": "text('- Only one step calls the LLM agent. Every other step is a tool that calls no model.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Only one step calls the LLM agent. Every other step is a tool that calls no model.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 25,
+          "function_name": "main",
+          "code": "text(demo_link())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<a class=\"fx-demo\" href=\"demo.html\"><strong>Watch one record</strong><span>A page of a paper, the sentence found on it, the agent at work, and the mechanism next to the structure. 36 seconds.</span><em>Play \u25b8</em></a>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 26,
+          "function_name": "main",
+          "code": "text(part_banner(2))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-part fl-c-brand\" data-part=\"2\"><b>2</b><div><strong>Experiment and Findings</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 27,
+          "function_name": "main",
+          "code": "text(section('2.1', 'Setup: The Task and How We Score It'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.1</b><span>Setup: The Task and How We Score It</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 28,
+          "function_name": "main",
+          "code": "text('A paper is many quotes put together, so we start with one quote at a time.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "A paper is many quotes put together, so we start with one quote at a time.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 29,
+          "function_name": "main",
+          "code": "text('The task: given a quote and the mutation it describes, name the mechanism.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "The task: given a quote and the mutation it describes, name the mechanism.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 30,
+          "function_name": "main",
+          "code": "text(setup_flow())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 228\" role=\"img\" aria-label=\"A method takes the quote, the mutation and the PDB entry of one record and returns a mechanism label, which is correct if it matches the hand-assigned reference label that the method never sees\"><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"0\" width=\"400\" height=\"116\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"38\">Input: one record</text><text class=\"fl-s\" x=\"13\" y=\"56\">Quote: \u201chGH Arg64 interacts with Asp164 and</text><text class=\"fl-s\" x=\"13\" y=\"74\">Glu44 of the receptor.\u201d</text><text class=\"fl-s\" x=\"13\" y=\"90\">Mutation: D364A \u00b7 PDB entry: 1A22</text></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-step\" x=\"462\" y=\"22\" width=\"250\" height=\"72\" rx=\"9\"/><text class=\"fl-t\" x=\"475\" y=\"54\">Method under test</text><text class=\"fl-s\" x=\"475\" y=\"74\">for example, the keyword rule</text></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"774\" y=\"22\" width=\"276\" height=\"72\" rx=\"9\"/><text class=\"fl-t\" x=\"787\" y=\"54\">Output: a mechanism label</text><text class=\"fl-s\" x=\"787\" y=\"74\">electrostatic</text></g><g class=\"fl-c-slate\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"152\" width=\"400\" height=\"72\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"184\">Reference label</text><text class=\"fl-s\" x=\"13\" y=\"204\">electrostatic \u00b7 assigned by hand, hidden from the method</text></g><g class=\"fl-c-green\"><rect class=\"fl-n fl-n-data\" x=\"774\" y=\"152\" width=\"276\" height=\"72\" rx=\"9\"/><text class=\"fl-t\" x=\"787\" y=\"193\">Correct if the two labels match</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M462 58l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M400 58H456\"/></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M774 58l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M712 58H768\"/></g><g class=\"fl-c-slate\"><path class=\"fl-tip\" d=\"M774 188l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M400 188H768\"/></g><g class=\"fl-c-indigo\"><path class=\"fl-link\" d=\"M912 94C912 123 912 123 912 145\"/><path class=\"fl-tip\" d=\"M912 152l-4.5 -8h9z\"/></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 31,
+          "function_name": "main",
+          "code": "text('- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 32,
+          "function_name": "main",
+          "code": "text(section('2.2', 'Dataset'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.2</b><span>Dataset</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 33,
+          "function_name": "main",
+          "code": "text('The dataset is 500 records, each a quote with its mutation and PDB entry.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "The dataset is 500 records, each a quote with its mutation and PDB entry.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 34,
+          "function_name": "main",
+          "code": "text('Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 35,
+          "function_name": "main",
+          "code": "text(analogy())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-an\"><div></div><div class=\"fx-an-h\">In a story: did she eat the apple?</div><div class=\"fx-an-h\">In a paper: which interaction?</div><div class=\"fx-an-k fl-c-green\">Stated</div><div class=\"fx-an-c fl-c-green\"><q>\u201cSnow White ate the poisoned apple.\u201d</q><span>Find the words and read the answer off.</span></div><div class=\"fx-an-c fl-c-green\"><q>\u201cArg43 makes hydrogen bonds with hGH Asp171 and Thr175 \u2026\u201d</q><span>The interaction is named: hydrogen bonds.</span></div><div class=\"fx-an-k fl-c-gold\">Not stated</div><div class=\"fx-an-c fl-c-gold\"><q>\u201cShe took one bite and fell to the floor.\u201d</q><span>The answer has to be inferred.</span></div><div class=\"fx-an-c fl-c-gold\"><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><span>No interaction is named. It has to be inferred.</span></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 36,
+          "function_name": "main",
+          "code": "text('Counted over the 500 quotes:')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Counted over the 500 quotes:",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 37,
+          "function_name": "main",
+          "code": "text(quote_kinds())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-kinds\"><div class=\"fx-kinds-bar\"><i class=\"fl-c-gold\" style=\"flex:323\"></i><i class=\"fl-c-blue\" style=\"flex:83\"></i><i class=\"fl-c-magenta\" style=\"flex:94\"></i></div><div class=\"fx-cards fx-n3\"><div class=\"fx-card fl-c-gold\"><b>323</b><strong>The quote names one interaction</strong><span>\u201c\u2026 makes hydrogen bonds with \u2026\u201d</span></div><div class=\"fx-card fl-c-blue\"><b>83</b><strong>The quote names several</strong><span>two or more interaction words in one quote</span></div><div class=\"fx-card fl-c-magenta\"><b>94</b><strong>The quote names none</strong><span>\u201c\u2026 interacts with \u2026\u201d</span></div></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 38,
+          "function_name": "main",
+          "code": "text(section('2.3', 'Baseline 1: The Keyword Rule'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.3</b><span>Baseline 1: The Keyword Rule</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 39,
+          "function_name": "main",
+          "code": "text('Given this range of complexity, we start with the simplest case.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Given this range of complexity, we start with the simplest case.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 40,
+          "function_name": "main",
+          "code": "text('If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 41,
+          "function_name": "main",
+          "code": "text(keyword_rule())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-kw fx-kwrule\"><p>Keyword found in the quote <b>\u2192</b> label. No keyword: no answer.</p><div><span>salt bridge \u00b7 electrostatic \u00b7 ionic pair</span><i></i><em class=\"fl-c-teal\">electrostatic</em></div><div><span>hydrogen bond \u00b7 H-bond</span><i></i><em class=\"fl-c-teal\">hydrogen bonding</em></div><div><span>van der Waals \u00b7 hydrophobic</span><i></i><em class=\"fl-c-teal\">hydrophobic</em></div><div><span>stacking \u00b7 cation-\u03c0 \u00b7 aromatic</span><i></i><em class=\"fl-c-teal\">aromatic</em></div><div><span>steric \u00b7 clash</span><i></i><em class=\"fl-c-teal\">steric</em></div><div><span>disulfide \u00b7 metal</span><i></i><em class=\"fl-c-teal\">covalent or metal</em></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 42,
+          "function_name": "main",
+          "code": "text(keyword_example(found=True))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-kw\"><div><q>\u201cArg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 \u2026\u201d</q><i></i><em class=\"fl-c-teal\">hydrogen bonding</em></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 43,
+          "function_name": "main",
+          "code": "text('- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 44,
+          "function_name": "main",
+          "code": "text(section('2.4', 'Baseline 2: A Single Agent'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.4</b><span>Baseline 2: A Single Agent</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 45,
+          "function_name": "main",
+          "code": "text('But the keyword rule cannot handle a quote like this one:')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "But the keyword rule cannot handle a quote like this one:",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 46,
+          "function_name": "main",
+          "code": "text(keyword_example(found=False))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-kw\"><div><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><i></i><em class=\"fl-c-slate\">no keyword: no answer</em></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 47,
+          "function_name": "main",
+          "code": "text('So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 48,
+          "function_name": "main",
+          "code": "text(systems_chart(only=('Keyword rule', 'Single agent'), hot=None))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 150\" role=\"img\" aria-label=\"On the first 500 records: Keyword rule 63.6 percent, Single agent 71.8 percent; every interval spans about 8 to 10 points either way\"><text class=\"ch-h\" x=\"0\" y=\"14\">Primary label right, of 500 records, with the 95% interval</text><path class=\"ch-grid\" d=\"M230.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"230.0\" y=\"142\">40%</text><path class=\"ch-grid\" d=\"M338.3 28V124\"/><text class=\"ch-a ch-mid\" x=\"338.3\" y=\"142\">50%</text><path class=\"ch-grid\" d=\"M446.7 28V124\"/><text class=\"ch-a ch-mid\" x=\"446.7\" y=\"142\">60%</text><path class=\"ch-grid\" d=\"M555.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"555.0\" y=\"142\">70%</text><path class=\"ch-grid\" d=\"M663.3 28V124\"/><text class=\"ch-a ch-mid\" x=\"663.3\" y=\"142\">80%</text><path class=\"ch-grid\" d=\"M771.7 28V124\"/><text class=\"ch-a ch-mid\" x=\"771.7\" y=\"142\">90%</text><path class=\"ch-grid\" d=\"M880.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"880.0\" y=\"142\">100%</text><text class=\"ch-t ch-end\" x=\"216\" y=\"61.0\">Keyword rule</text><g><title>Keyword rule: 63.6%  \u00b7  318</title><path class=\"ch-line ch-dim\" d=\"M371.9 56.0H588.6\"/><circle class=\"ch-dot ch-dim\" cx=\"485.7\" cy=\"56.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"34.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"61.0\">63.6%  \u00b7  318</text><text class=\"ch-t ch-end\" x=\"216\" y=\"105.0\">Single agent</text><g><title>Single agent: 71.8%  \u00b7  359</title><path class=\"ch-line ch-dim\" d=\"M481.3 100.0H665.5\"/><circle class=\"ch-dot ch-dim\" cx=\"574.5\" cy=\"100.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"78.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"105.0\">71.8%  \u00b7  359</text></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 49,
+          "function_name": "main",
+          "code": "text('- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 50,
+          "function_name": "main",
+          "code": "text(section('2.5', 'Improved Method: Adding the Structure'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.5</b><span>Improved Method: Adding the Structure</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 51,
+          "function_name": "main",
+          "code": "text('When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 52,
+          "function_name": "main",
+          "code": "text(structure_flow())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 142\" role=\"img\" aria-label=\"When a quote names several interactions, the structure check looks up which of them the mutated residue actually forms in the PDB structure: if only one is found it becomes the label, otherwise the agent decides\"><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"30\" width=\"310\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"56\">The quote names several interactions</text><text class=\"fl-s\" x=\"13\" y=\"75\">for example, hydrogen bonds and</text><text class=\"fl-s\" x=\"13\" y=\"92\">a salt bridge</text></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-step\" x=\"366\" y=\"30\" width=\"330\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"379\" y=\"56\">Check the PDB structure</text><text class=\"fl-s\" x=\"379\" y=\"75\">Which of these interactions does</text><text class=\"fl-s\" x=\"379\" y=\"92\">the mutated residue actually form?</text></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-data\" x=\"770\" y=\"0\" width=\"280\" height=\"62\" rx=\"9\"/><text class=\"fl-t\" x=\"783\" y=\"28\">Only one is found</text><text class=\"fl-s\" x=\"783\" y=\"46\">use it as the label</text></g><g class=\"fl-c-magenta\"><rect class=\"fl-n fl-n-data\" x=\"770\" y=\"76\" width=\"280\" height=\"62\" rx=\"9\"/><text class=\"fl-t\" x=\"783\" y=\"104\">None or several are found</text><text class=\"fl-s\" x=\"783\" y=\"122\">the agent decides</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M366 68l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M310 68H360\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M770 31l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M696 68C733 68 733 31 764 31\"/></g><g class=\"fl-c-magenta\"><path class=\"fl-tip\" d=\"M770 107l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M696 68C733 68 733 107 764 107\"/></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 53,
+          "function_name": "main",
+          "code": "text(structure_chart())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 110\" role=\"img\" aria-label=\"On the 83 records whose quote names several interactions, the agent with the structure check gets 73 right and the single agent alone 66\"><text class=\"ch-h\" x=\"0\" y=\"14\">Correct labels on the 83 records whose quote names several interactions</text><text class=\"ch-t ch-end\" x=\"248\" y=\"50.0\">Agent with structure check</text><path class=\"ch-bar ch-hot\" d=\"M260 34h383.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-383.0z\"><title>Agent with structure check: 73 of 83</title></path><text class=\"ch-v\" x=\"656.0\" y=\"50.0\">73 of 83</text><text class=\"ch-t ch-end\" x=\"248\" y=\"90.0\">Single agent alone</text><path class=\"ch-bar \" d=\"M260 74h345.9a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-345.9z\"><title>Single agent alone: 66 of 83</title></path><text class=\"ch-v\" x=\"618.9\" y=\"90.0\">66 of 83</text><path class=\"ch-base\" d=\"M260 28V102\"/></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 54,
+          "function_name": "main",
+          "code": "text(section('2.6', 'Routing: Each Method Where It Works'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.6</b><span>Routing: Each Method Where It Works</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 55,
+          "function_name": "main",
+          "code": "text('In the end we route: what the quote names decides which method reads it.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "In the end we route: what the quote names decides which method reads it.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 56,
+          "function_name": "main",
+          "code": "text(routes_chart())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 254\" role=\"img\" aria-label=\"The evidence router against the single agent by route: one interaction named 288 against 235 of 323; several named 73 against 66 of 83; none named 58 of 94 for both\"><text class=\"ch-h\" x=\"0\" y=\"14\">Share right on each route</text><g transform=\"translate(600 9)\"><rect class=\"ch-bar ch-hot\" x=\"0\" y=\"-8\" width=\"16\" height=\"12\" rx=\"3\"/><text class=\"ch-a\" x=\"24\" y=\"3\">Evidence router</text><rect class=\"ch-bar\" x=\"150\" y=\"-8\" width=\"16\" height=\"12\" rx=\"3\"/><text class=\"ch-a\" x=\"174\" y=\"3\">Single agent on the same records</text></g><text class=\"ch-t\" x=\"0\" y=\"62\">The quote names one interaction</text><text class=\"ch-a\" x=\"0\" y=\"81\">take its class, no model call \u00b7 323 records</text><path class=\"ch-bar ch-hot\" d=\"M330 46h441.8a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-441.8z\"><title>Evidence router, the quote names one interaction: 288 of 323 (89.2%)</title></path><text class=\"ch-v\" x=\"784.8\" y=\"61\">89.2%  \u00b7  288 of 323</text><path class=\"ch-bar \" d=\"M330 70h359.8a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-359.8z\"><title>Single agent, the quote names one interaction: 235 of 323 (72.8%)</title></path><text class=\"ch-v\" x=\"702.8\" y=\"85\">72.8%  \u00b7  235 of 323</text><path class=\"ch-base\" d=\"M330 40V96\"/><text class=\"ch-t\" x=\"0\" y=\"136\">The quote names several</text><text class=\"ch-a\" x=\"0\" y=\"155\">the structure chooses, else the agent \u00b7 83 records</text><path class=\"ch-bar ch-hot\" d=\"M330 120h435.8a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-435.8z\"><title>Evidence router, the quote names several: 73 of 83 (88.0%)</title></path><text class=\"ch-v\" x=\"778.8\" y=\"135\">88.0%  \u00b7  73 of 83</text><path class=\"ch-bar \" d=\"M330 144h393.6a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-393.6z\"><title>Single agent, the quote names several: 66 of 83 (79.5%)</title></path><text class=\"ch-v\" x=\"736.6\" y=\"159\">79.5%  \u00b7  66 of 83</text><path class=\"ch-base\" d=\"M330 114V170\"/><text class=\"ch-t\" x=\"0\" y=\"210\">The quote names none</text><text class=\"ch-a\" x=\"0\" y=\"229\">the agent reads the quote \u00b7 94 records</text><path class=\"ch-bar ch-hot\" d=\"M330 194h304.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-304.5z\"><title>Evidence router, the quote names none: 58 of 94 (61.7%)</title></path><text class=\"ch-v\" x=\"647.5\" y=\"209\">61.7%  \u00b7  58 of 94</text><path class=\"ch-bar \" d=\"M330 218h304.5a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-304.5z\"><title>Single agent, the quote names none: 58 of 94 (61.7%)</title></path><text class=\"ch-v\" x=\"647.5\" y=\"233\">61.7%  \u00b7  58 of 94</text><path class=\"ch-base\" d=\"M330 188V244\"/></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 57,
+          "function_name": "main",
+          "code": "text(section('2.7', 'Results'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.7</b><span>Results</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 58,
+          "function_name": "main",
+          "code": "text(systems_chart(only=('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 238\" role=\"img\" aria-label=\"On the first 500 records: Keyword rule 63.6 percent, Single agent 71.8 percent, Keyword + agent 82.4 percent, Evidence router 83.8 percent; every interval spans about 8 to 10 points either way\"><text class=\"ch-h\" x=\"0\" y=\"14\">Primary label right, of 500 records, with the 95% interval</text><path class=\"ch-grid\" d=\"M230.0 28V212\"/><text class=\"ch-a ch-mid\" x=\"230.0\" y=\"230\">40%</text><path class=\"ch-grid\" d=\"M338.3 28V212\"/><text class=\"ch-a ch-mid\" x=\"338.3\" y=\"230\">50%</text><path class=\"ch-grid\" d=\"M446.7 28V212\"/><text class=\"ch-a ch-mid\" x=\"446.7\" y=\"230\">60%</text><path class=\"ch-grid\" d=\"M555.0 28V212\"/><text class=\"ch-a ch-mid\" x=\"555.0\" y=\"230\">70%</text><path class=\"ch-grid\" d=\"M663.3 28V212\"/><text class=\"ch-a ch-mid\" x=\"663.3\" y=\"230\">80%</text><path class=\"ch-grid\" d=\"M771.7 28V212\"/><text class=\"ch-a ch-mid\" x=\"771.7\" y=\"230\">90%</text><path class=\"ch-grid\" d=\"M880.0 28V212\"/><text class=\"ch-a ch-mid\" x=\"880.0\" y=\"230\">100%</text><text class=\"ch-t ch-end\" x=\"216\" y=\"61.0\">Keyword rule</text><g><title>Keyword rule: 63.6%  \u00b7  318</title><path class=\"ch-line ch-dim\" d=\"M371.9 56.0H588.6\"/><circle class=\"ch-dot ch-dim\" cx=\"485.7\" cy=\"56.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"34.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"61.0\">63.6%  \u00b7  318</text><text class=\"ch-t ch-end\" x=\"216\" y=\"105.0\">Single agent</text><g><title>Single agent: 71.8%  \u00b7  359</title><path class=\"ch-line ch-dim\" d=\"M481.3 100.0H665.5\"/><circle class=\"ch-dot ch-dim\" cx=\"574.5\" cy=\"100.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"78.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"105.0\">71.8%  \u00b7  359</text><text class=\"ch-t ch-end\" x=\"216\" y=\"149.0\">Keyword + agent</text><g><title>Keyword + agent: 82.4%  \u00b7  412</title><path class=\"ch-line ch-dim\" d=\"M598.3 144.0H768.4\"/><circle class=\"ch-dot ch-dim\" cx=\"689.3\" cy=\"144.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"122.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"149.0\">82.4%  \u00b7  412</text><text class=\"ch-t ch-end\" x=\"216\" y=\"193.0\">Evidence router</text><g><title>Evidence router: 83.8%  \u00b7  419</title><path class=\"ch-line ch-hot\" d=\"M612.4 188.0H780.3\"/><circle class=\"ch-dot ch-hot\" cx=\"704.5\" cy=\"188.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"166.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"193.0\">83.8%  \u00b7  419</text></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 59,
+          "function_name": "main",
+          "code": "text('- **83.8% right, 419 of 500**, with a model call on about a third of the records.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- **83.8% right, 419 of 500**, with a model call on about a third of the records.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 60,
+          "function_name": "main",
+          "code": "text('- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 61,
+          "function_name": "main",
+          "code": "text(section('2.8', 'Why the Quote Alone Is Often Not Enough'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.8</b><span>Why the Quote Alone Is Often Not Enough</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 62,
+          "function_name": "main",
+          "code": "text(statement_chart())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 190\" role=\"img\" aria-label=\"Of 500 records, 22 quotes state a cause, 78 propose one, 327 only describe a relationship, 73 say nothing about a mechanism\"><text class=\"ch-h\" x=\"0\" y=\"14\">Records by what the quote says about the mutation, of 500</text><text class=\"ch-t ch-end\" x=\"258\" y=\"50.0\">States a cause</text><path class=\"ch-bar ch-hot\" d=\"M270 34h22.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-22.3z\"><title>States a cause: 22</title></path><text class=\"ch-v\" x=\"305.3\" y=\"50.0\">22</text><text class=\"ch-t ch-end\" x=\"258\" y=\"90.0\">Proposes a cause</text><path class=\"ch-bar ch-hot\" d=\"M270 74h89.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-89.2z\"><title>Proposes a cause: 78</title></path><text class=\"ch-v\" x=\"372.2\" y=\"90.0\">78</text><text class=\"ch-t ch-end\" x=\"258\" y=\"130.0\">Describes a relationship only</text><path class=\"ch-bar \" d=\"M270 114h386.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-386.6z\"><title>Describes a relationship only: 327</title></path><text class=\"ch-v\" x=\"669.6\" y=\"130.0\">327</text><text class=\"ch-t ch-end\" x=\"258\" y=\"170.0\">No statement about a mechanism</text><path class=\"ch-bar \" d=\"M270 154h83.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-83.2z\"><title>No statement about a mechanism: 73</title></path><text class=\"ch-v\" x=\"366.2\" y=\"170.0\">73</text><path class=\"ch-base\" d=\"M270 28V182\"/><text class=\"fx-hero\" x=\"800\" y=\"78\">100 of 500</text><text class=\"ch-t\" x=\"800\" y=\"110\">records have a quote that states</text><text class=\"ch-t\" x=\"800\" y=\"132\">or proposes a cause</text></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 63,
+          "function_name": "main",
+          "code": "text(section('2.9', 'Findings'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.9</b><span>Findings</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 64,
+          "function_name": "main",
+          "code": "text('We also tried more complex systems. They did not raise accuracy.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "We also tried more complex systems. They did not raise accuracy.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 65,
+          "function_name": "main",
+          "code": "text(lists(('Helped', 'green', ['Reading the keyword when the quote names one interaction', 'Asking the structure when the quote names several']), ('Did not help', 'coral', ['A reviewer agent: no label changed, about three times the tokens', 'A stricter version that could answer \"cannot tell\": 49% of its records left unanswered'])))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-cards fx-n2\"><div class=\"fx-card fx-list fl-c-green\"><strong>Helped</strong><ul><li>Reading the keyword when the quote names one interaction</li><li>Asking the structure when the quote names several</li></ul></div><div class=\"fx-card fx-list fl-c-coral\"><strong>Did not help</strong><ul><li>A reviewer agent: no label changed, about three times the tokens</li><li>A stricter version that could answer \"cannot tell\": 49% of its records left unanswered</li></ul></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 66,
+          "function_name": "main",
+          "code": "text('- When the quote is enough, skipping the model is more accurate and cheaper.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- When the quote is enough, skipping the model is more accurate and cheaper.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 67,
+          "function_name": "main",
+          "code": "text(part_banner(3))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-part fl-c-brand\" data-part=\"3\"><b>3</b><div><strong>More Data</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 68,
+          "function_name": "main",
+          "code": "text(section('3.1', 'Paper Retrieval and Mutation Extraction'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>3.1</b><span>Paper Retrieval and Mutation Extraction</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 69,
+          "function_name": "main",
+          "code": "text('Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 70,
+          "function_name": "main",
+          "code": "text(retrieval_flow())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 268\" role=\"img\" aria-label=\"The preprocessing pipeline: find papers on open-access sources, which gives papers; screen papers with rules and AI, which gives mutation candidates; extract results, which gives the extracted text, a quote such as: hGH Arg64 interacts with Asp164 and Glu44 of the receptor\"><g class=\"fl-c-teal\"><rect class=\"fl-node\" x=\"0\" y=\"0\" width=\"300\" height=\"146\" rx=\"9\"/><rect class=\"fl-tb\" x=\"8\" y=\"8\" width=\"284\" height=\"62\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(105.0 14.0) scale(1.25)\"><circle class=\"t\" cx=\"16\" cy=\"20\" r=\"12\"/><path d=\"M4 20h24M16 8c-6 5-6 19 0 24M16 8c6 5 6 19 0 24\"/><path class=\"k\" d=\"M33 20h9M39 16l4 4-4 4\"/><path class=\"w\" d=\"M49 5h13l6 6v24H49z\"/><path d=\"M62 5v6h6M53 18h11M53 23h11M53 28h7\"/></g><text class=\"fl-t\" x=\"13\" y=\"94\">1 \u00b7 Find papers</text><text class=\"fl-s\" x=\"13\" y=\"113\">Search and download biomedical</text><text class=\"fl-s\" x=\"13\" y=\"130\">papers from open-access sources</text></g><g class=\"fl-c-teal\"><path class=\"fl-link\" d=\"M150 146C150 163 150 163 150 173\"/><path class=\"fl-tip\" d=\"M150 180l-4.5 -8h9z\"/></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"180\" width=\"300\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"208\">Papers</text></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M375 73l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M300 73H369\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-node\" x=\"375\" y=\"0\" width=\"300\" height=\"146\" rx=\"9\"/><rect class=\"fl-tb\" x=\"383\" y=\"8\" width=\"284\" height=\"62\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(480.0 14.0) scale(1.25)\"><circle class=\"a n\" cx=\"26\" cy=\"4\" r=\"2.2\"/><circle class=\"x-gold a n\" cx=\"36\" cy=\"4\" r=\"2.2\" fill=\"#d79a0b\"/><circle class=\"a n\" cx=\"46\" cy=\"4\" r=\"2.2\"/><path class=\"t\" d=\"M17 11h38L42 24v9l-12 5V24z\"/></g><text class=\"fl-t\" x=\"388\" y=\"94\">2 \u00b7 Screen papers</text><text class=\"fl-s\" x=\"388\" y=\"113\">Use rules and AI to identify</text><text class=\"fl-s\" x=\"388\" y=\"130\">mutation-related content</text></g><g class=\"fl-c-indigo\"><path class=\"fl-link\" d=\"M525 146C525 163 525 163 525 173\"/><path class=\"fl-tip\" d=\"M525 180l-4.5 -8h9z\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"375\" y=\"180\" width=\"300\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"388\" y=\"208\">Mutation candidates</text></g><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M750 73l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M675 73H744\"/></g><g class=\"fl-c-coral\"><rect class=\"fl-node\" x=\"750\" y=\"0\" width=\"300\" height=\"146\" rx=\"9\"/><rect class=\"fl-tb\" x=\"758\" y=\"8\" width=\"284\" height=\"62\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(855.0 14.0) scale(1.25)\"><path class=\"q\" d=\"M11 7v26\"/><rect class=\"a n\" x=\"18\" y=\"14\" width=\"38\" height=\"7\" rx=\"1.5\" opacity=\".45\"/><path d=\"M20 10h40M20 17.5h34M20 25h40M20 32h22\"/></g><text class=\"fl-t\" x=\"763\" y=\"94\">3 \u00b7 Extract results</text><text class=\"fl-s\" x=\"763\" y=\"113\">Extract relevant sentences</text><text class=\"fl-s\" x=\"763\" y=\"130\">with surrounding context</text></g><g class=\"fl-c-coral\"><path class=\"fl-link\" d=\"M900 146C900 163 900 163 900 173\"/><path class=\"fl-tip\" d=\"M900 180l-4.5 -8h9z\"/></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"750\" y=\"180\" width=\"300\" height=\"84\" rx=\"9\"/><text class=\"fl-t\" x=\"763\" y=\"210\">Extracted text: a quote</text><text class=\"fl-s\" x=\"763\" y=\"229\">\u201chGH Arg64 interacts with Asp164 and</text><text class=\"fl-s\" x=\"763\" y=\"246\">Glu44 of the receptor.\u201d</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 71,
+          "function_name": "main",
+          "code": "text('Preliminary results:')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Preliminary results:",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 72,
+          "function_name": "main",
+          "code": "text(retrieval_results())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-kinds\"><div class=\"fx-cards fx-n4\"><div class=\"fx-card fl-c-slate\"><b>50</b><strong>Papers processed</strong></div><div class=\"fx-card fl-c-slate\"><b>43</b><strong>Candidates after filtering</strong></div><div class=\"fx-card fl-c-slate\"><b>14,861</b><strong>Total token usage</strong></div><div class=\"fx-card fl-c-slate\"><b>424.6</b><strong>Avg. tokens per completed API call</strong></div></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 73,
+          "function_name": "main",
+          "code": "text(part_banner(4))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-part fl-c-brand\" data-part=\"4\"><b>4</b><div><strong>Demo and Limitations</strong></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 74,
+          "function_name": "main",
+          "code": "text(section('4.1', 'Demo: A Whole Paper'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.1</b><span>Demo: A Whole Paper</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 75,
+          "function_name": "main",
+          "code": "text('A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 76,
+          "function_name": "main",
+          "code": "text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-input\"><svg viewBox=\"0 0 250 310\" role=\"img\" aria-label=\"Input: Paper PDF, PDB structures\"><rect class=\"fl-panel\" x=\"0\" y=\"0\" width=\"222\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"10\" y=\"10\" width=\"63\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"42\" y=\"25\">INPUT</text><g class=\"fl-c-gold\"><rect class=\"fl-node\" x=\"10\" y=\"96\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"102\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 113.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"22\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"26\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M27 10h18M27 17h14M27 24h18M27 31h10\"/></g><text class=\"fl-t\" x=\"85\" y=\"126\">Paper PDF</text><text class=\"fl-s\" x=\"85\" y=\"143\">Clackson et al. 1998</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"10\" y=\"176\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"182\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 193.6) scale(0.7222222222222222)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"85\" y=\"206\">PDB structures</text><text class=\"fl-s\" x=\"85\" y=\"223\">cached locally</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 77,
+          "function_name": "main",
+          "code": "text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-processing\"><svg viewBox=\"250 0 600 310\" role=\"img\" aria-label=\"Processing: Extract the mutations, Identify the PDB entry, Place on the structure\"><rect class=\"fl-panel\" x=\"262\" y=\"0\" width=\"584\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"272\" y=\"10\" width=\"106\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"325\" y=\"25\">PROCESSING</text><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 128C247 128 247 168 276 168\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 208C247 208 247 168 276 168\"/></g><g class=\"fl-c-green\"><rect class=\"fl-node\" x=\"282\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"290\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(316.4 116.0) scale(1.1)\"><rect class=\"w\" x=\"10\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"14\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M15 10h18M15 17h14M15 24h18M15 31h10\"/><circle class=\"w\" cx=\"48\" cy=\"19\" r=\"9\"/><path class=\"x-gold\" d=\"M43 17h10M43 21h7\"/><path class=\"k\" d=\"M55 26l8 8\"/></g><circle class=\"fl-num\" cx=\"284\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"284\" y=\"108\">1</text><text class=\"fl-v\" x=\"294\" y=\"192\">Extract</text><text class=\"fl-o\" x=\"294\" y=\"213\">the mutations</text></g><g class=\"fl-c-green\"><path class=\"fl-tip\" d=\"M480 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M430 168H474\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"480\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"488\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(514.4 116.0) scale(1.1)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><circle class=\"fl-num\" cx=\"482\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"482\" y=\"108\">2</text><text class=\"fl-v\" x=\"492\" y=\"192\">Identify</text><text class=\"fl-o\" x=\"492\" y=\"213\">the PDB entry</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M678 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M628 168H672\"/></g><g class=\"fl-c-magenta\"><rect class=\"fl-node\" x=\"678\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"686\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(712.4 116.0) scale(1.1)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"14.1\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><circle class=\"fl-num\" cx=\"680\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"680\" y=\"108\">3</text><text class=\"fl-v\" x=\"690\" y=\"192\">Place</text><text class=\"fl-o\" x=\"690\" y=\"213\">on the structure</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 78,
+          "function_name": "main",
+          "code": "text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-output\"><svg viewBox=\"850 0 250 310\" role=\"img\" aria-label=\"Output: Mutation, PDB entry, Check\"><rect class=\"fl-panel\" x=\"886\" y=\"0\" width=\"214\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"896\" y=\"10\" width=\"72\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"932\" y=\"25\">OUTPUT</text><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M898 106l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 106 892 106\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M898 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168H892\"/></g><g class=\"fl-c-green\"><path class=\"fl-tip\" d=\"M898 230l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 230 892 230\"/></g><g class=\"fl-c-rose\"><rect class=\"fl-node\" x=\"898\" y=\"80\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"86\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 94.9) scale(0.5555555555555556)\"><rect class=\"w\" x=\"3\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"9\" y=\"29\" text-anchor=\"middle\">N</text><rect class=\"w\" x=\"16.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"22.5\" y=\"29\" text-anchor=\"middle\">A</text><rect class=\"a n\" x=\"30.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tw\" x=\"36.0\" y=\"29\" text-anchor=\"middle\">D</text><rect class=\"w\" x=\"43.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"49.5\" y=\"29\" text-anchor=\"middle\">I</text><rect class=\"w\" x=\"57.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"63.0\" y=\"29\" text-anchor=\"middle\">Q</text><text x=\"36\" y=\"12\" text-anchor=\"middle\">D364 \u2192 A</text></g><text class=\"fl-t\" x=\"961\" y=\"104\">Mutation</text><text class=\"fl-s\" x=\"961\" y=\"121\">D364A, chain B</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"898\" y=\"142\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"148\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 156.9) scale(0.5555555555555556)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"961\" y=\"166\">PDB entry</text><text class=\"fl-s\" x=\"961\" y=\"183\">1A22</text></g><g class=\"fl-c-green\"><rect class=\"fl-node\" x=\"898\" y=\"204\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"210\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 218.9) scale(0.5555555555555556)\"><rect class=\"w\" x=\"19\" y=\"4\" width=\"34\" height=\"32\" rx=\"3\"/><path class=\"k\" d=\"M25 14l3 3 5-6M25 26l3 3 5-6\"/><path d=\"M38 14h10M38 26h10\"/></g><text class=\"fl-t\" x=\"961\" y=\"228\">Check</text><text class=\"fl-s\" x=\"961\" y=\"245\">wild type matches</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 79,
+          "function_name": "main",
+          "code": "text('- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 80,
+          "function_name": "main",
+          "code": "text(section('4.2', 'Limitations'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.2</b><span>Limitations</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 81,
+          "function_name": "main",
+          "code": "text('- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 82,
+          "function_name": "main",
+          "code": "text('- New data and the structure view still need a human check.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- New data and the structure view still need a human check.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    }
+  ]
+}

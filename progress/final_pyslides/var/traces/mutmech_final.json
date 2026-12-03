@@ -1,0 +1,633 @@
+{
+  "files": {
+    "mutmech_final.py": "from edtrace import text\nfrom pipeline_parts import flow_input, flow_processing, flow_output, strip, locate_detail, decide_detail, record_detail, site_figure, picture  # @hide\n\n\ndef main():\n    text('## Preprocessing: from a paper to a mutation on a structure')\n    text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))\n    text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))\n    text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))\n    text('- On this paper: 45 mutations found in the text, 1A22 chosen as the entry, and the wild type of 43 confirmed on the structure. No model is called.')\n    text('- The two pipelines are independent. With a curated table the mutation, the entry and the quote are given, and preprocessing is not needed.')\n    text('## Labelling: from a mutation to a mechanism label')\n    text(flow_input([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Evidence', 'quote or paper PDF', 'quote', 'gold')]))\n    text(flow_processing([('Locate', 'the evidence', 'find'), ('Decide', 'the mechanism', 'tag'), ('Explain', 'and record', 'report')]))\n    text(flow_output([('Mechanism label', 'electrostatic', 'charge', 'indigo'), ('Explanation', 'with its passages', 'explain', 'gold'), ('Structure view', 'the mutation site', 'site', 'blue'), ('Run record', 'model, tokens, hashes', 'record', 'slate')]))\n    text('## Labelling, step 1 in detail: locate the evidence')\n    text(strip(1))\n    text(locate_detail())\n    text(picture('images/evidence_page.png', 'The sentence found in the paper for Asp164', 'Found in the paper: Clackson et al. 1998, page 4. The sentence naming Asp164 (rose) is kept with its neighbours.', 'm'))\n    text('- With a curated **quote** as input, the quote is the evidence and nothing is searched.')\n    text(\"- The text comes from the PDF's text layer, so a scanned paper needs OCR first.\")\n    text('## Labelling, step 2 in detail: decide the mechanism')\n    text(strip(2))\n    text(decide_detail())\n    text(site_figure())\n    text('- The PDB contacts at this site, drawn from the coordinates of 1A22: Arg64 of the hormone lies 2.9 \u00c5 from Asp164 of the receptor.')\n    text('- The example sentence says only \"interacts with\", so it names no interaction: the agent is asked, and answers **electrostatic**.')\n    text('- The model is asked only where the evidence does not settle the label: about a third of the first-500 records.')\n    text('- The rule sets that have a validator script (rules v4, statement rules) run it on the written record.')\n    text('## Labelling, step 3 in detail: explain and record')\n    text(strip(3))\n    text(record_detail())\n    text(picture('images/result_page.png', 'The result page for D364A on chain B of 1A22', 'The result page for this record: label, explanation, route, structure view and provenance.', 's'))\n    text('- Everything goes into one `result.json` per run, so a label can be traced back and run again.')\n"
+  },
+  "hidden_line_numbers": {
+    "mutmech_final.py": [
+      2
+    ]
+  },
+  "steps": [
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 5,
+          "function_name": "main",
+          "code": "def main():"
+        }
+      ],
+      "env": {},
+      "renderings": []
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 6,
+          "function_name": "main",
+          "code": "text('## Preprocessing: from a paper to a mutation on a structure')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Preprocessing: from a paper to a mutation on a structure",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 7,
+          "function_name": "main",
+          "code": "text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-input\"><svg viewBox=\"0 0 250 310\" role=\"img\" aria-label=\"Input: Paper PDF, PDB structures\"><rect class=\"fl-panel\" x=\"0\" y=\"0\" width=\"222\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"10\" y=\"10\" width=\"63\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"42\" y=\"25\">INPUT</text><g class=\"fl-c-gold\"><rect class=\"fl-node\" x=\"10\" y=\"96\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"102\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 113.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"22\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"26\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M27 10h18M27 17h14M27 24h18M27 31h10\"/></g><text class=\"fl-t\" x=\"85\" y=\"126\">Paper PDF</text><text class=\"fl-s\" x=\"85\" y=\"143\">Clackson et al. 1998</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"10\" y=\"176\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"182\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 193.6) scale(0.7222222222222222)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"85\" y=\"206\">PDB structures</text><text class=\"fl-s\" x=\"85\" y=\"223\">cached locally</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 8,
+          "function_name": "main",
+          "code": "text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-processing\"><svg viewBox=\"250 0 600 310\" role=\"img\" aria-label=\"Processing: Extract the mutations, Identify the PDB entry, Place on the structure\"><rect class=\"fl-panel\" x=\"262\" y=\"0\" width=\"584\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"272\" y=\"10\" width=\"106\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"325\" y=\"25\">PROCESSING</text><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 128C247 128 247 168 276 168\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 208C247 208 247 168 276 168\"/></g><g class=\"fl-c-green\"><rect class=\"fl-node\" x=\"282\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"290\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(316.4 116.0) scale(1.1)\"><rect class=\"w\" x=\"10\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"14\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M15 10h18M15 17h14M15 24h18M15 31h10\"/><circle class=\"w\" cx=\"48\" cy=\"19\" r=\"9\"/><path class=\"x-gold\" d=\"M43 17h10M43 21h7\"/><path class=\"k\" d=\"M55 26l8 8\"/></g><circle class=\"fl-num\" cx=\"284\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"284\" y=\"108\">1</text><text class=\"fl-v\" x=\"294\" y=\"192\">Extract</text><text class=\"fl-o\" x=\"294\" y=\"213\">the mutations</text></g><g class=\"fl-c-green\"><path class=\"fl-tip\" d=\"M480 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M430 168H474\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"480\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"488\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(514.4 116.0) scale(1.1)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><circle class=\"fl-num\" cx=\"482\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"482\" y=\"108\">2</text><text class=\"fl-v\" x=\"492\" y=\"192\">Identify</text><text class=\"fl-o\" x=\"492\" y=\"213\">the PDB entry</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M678 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M628 168H672\"/></g><g class=\"fl-c-magenta\"><rect class=\"fl-node\" x=\"678\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"686\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(712.4 116.0) scale(1.1)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"14.1\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><circle class=\"fl-num\" cx=\"680\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"680\" y=\"108\">3</text><text class=\"fl-v\" x=\"690\" y=\"192\">Place</text><text class=\"fl-o\" x=\"690\" y=\"213\">on the structure</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 9,
+          "function_name": "main",
+          "code": "text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-output\"><svg viewBox=\"850 0 250 310\" role=\"img\" aria-label=\"Output: Mutation, PDB entry, Check\"><rect class=\"fl-panel\" x=\"886\" y=\"0\" width=\"214\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"896\" y=\"10\" width=\"72\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"932\" y=\"25\">OUTPUT</text><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M898 106l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 106 892 106\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M898 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168H892\"/></g><g class=\"fl-c-green\"><path class=\"fl-tip\" d=\"M898 230l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 230 892 230\"/></g><g class=\"fl-c-rose\"><rect class=\"fl-node\" x=\"898\" y=\"80\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"86\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 94.9) scale(0.5555555555555556)\"><rect class=\"w\" x=\"3\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"9\" y=\"29\" text-anchor=\"middle\">N</text><rect class=\"w\" x=\"16.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"22.5\" y=\"29\" text-anchor=\"middle\">A</text><rect class=\"a n\" x=\"30.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tw\" x=\"36.0\" y=\"29\" text-anchor=\"middle\">D</text><rect class=\"w\" x=\"43.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"49.5\" y=\"29\" text-anchor=\"middle\">I</text><rect class=\"w\" x=\"57.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"63.0\" y=\"29\" text-anchor=\"middle\">Q</text><text x=\"36\" y=\"12\" text-anchor=\"middle\">D364 \u2192 A</text></g><text class=\"fl-t\" x=\"961\" y=\"104\">Mutation</text><text class=\"fl-s\" x=\"961\" y=\"121\">D364A, chain B</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"898\" y=\"142\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"148\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 156.9) scale(0.5555555555555556)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"961\" y=\"166\">PDB entry</text><text class=\"fl-s\" x=\"961\" y=\"183\">1A22</text></g><g class=\"fl-c-green\"><rect class=\"fl-node\" x=\"898\" y=\"204\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"210\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 218.9) scale(0.5555555555555556)\"><rect class=\"w\" x=\"19\" y=\"4\" width=\"34\" height=\"32\" rx=\"3\"/><path class=\"k\" d=\"M25 14l3 3 5-6M25 26l3 3 5-6\"/><path d=\"M38 14h10M38 26h10\"/></g><text class=\"fl-t\" x=\"961\" y=\"228\">Check</text><text class=\"fl-s\" x=\"961\" y=\"245\">wild type matches</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 10,
+          "function_name": "main",
+          "code": "text('- On this paper: 45 mutations found in the text, 1A22 chosen as the entry, and the wild type of 43 confirmed on the structure. No model is called.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- On this paper: 45 mutations found in the text, 1A22 chosen as the entry, and the wild type of 43 confirmed on the structure. No model is called.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 11,
+          "function_name": "main",
+          "code": "text('- The two pipelines are independent. With a curated table the mutation, the entry and the quote are given, and preprocessing is not needed.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The two pipelines are independent. With a curated table the mutation, the entry and the quote are given, and preprocessing is not needed.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 12,
+          "function_name": "main",
+          "code": "text('## Labelling: from a mutation to a mechanism label')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Labelling: from a mutation to a mechanism label",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 13,
+          "function_name": "main",
+          "code": "text(flow_input([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Evidence', 'quote or paper PDF', 'quote', 'gold')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-input\"><svg viewBox=\"0 0 250 310\" role=\"img\" aria-label=\"Input: Mutation, PDB entry, Evidence\"><rect class=\"fl-panel\" x=\"0\" y=\"0\" width=\"222\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"10\" y=\"10\" width=\"63\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"42\" y=\"25\">INPUT</text><g class=\"fl-c-rose\"><rect class=\"fl-node\" x=\"10\" y=\"56\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"62\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 73.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"3\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"9\" y=\"29\" text-anchor=\"middle\">N</text><rect class=\"w\" x=\"16.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"22.5\" y=\"29\" text-anchor=\"middle\">A</text><rect class=\"a n\" x=\"30.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tw\" x=\"36.0\" y=\"29\" text-anchor=\"middle\">D</text><rect class=\"w\" x=\"43.5\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"49.5\" y=\"29\" text-anchor=\"middle\">I</text><rect class=\"w\" x=\"57.0\" y=\"18\" width=\"12\" height=\"15\" rx=\"2.5\"/><text class=\"tk\" x=\"63.0\" y=\"29\" text-anchor=\"middle\">Q</text><text x=\"36\" y=\"12\" text-anchor=\"middle\">D364 \u2192 A</text></g><text class=\"fl-t\" x=\"85\" y=\"86\">Mutation</text><text class=\"fl-s\" x=\"85\" y=\"103\">D364A, chain B</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"10\" y=\"136\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"142\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 153.6) scale(0.7222222222222222)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"85\" y=\"166\">PDB entry</text><text class=\"fl-s\" x=\"85\" y=\"183\">1A22</text></g><g class=\"fl-c-gold\"><rect class=\"fl-node\" x=\"10\" y=\"216\" width=\"202\" height=\"64\" rx=\"9\"/><rect class=\"fl-tb\" x=\"16\" y=\"222\" width=\"60\" height=\"52\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(20.0 233.6) scale(0.7222222222222222)\"><rect class=\"w\" x=\"22\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"26\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M27 10h18M27 17h14M27 24h18M27 31h10\"/></g><text class=\"fl-t\" x=\"85\" y=\"246\">Evidence</text><text class=\"fl-s\" x=\"85\" y=\"263\">quote or paper PDF</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 14,
+          "function_name": "main",
+          "code": "text(flow_processing([('Locate', 'the evidence', 'find'), ('Decide', 'the mechanism', 'tag'), ('Explain', 'and record', 'report')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-processing\"><svg viewBox=\"250 0 600 310\" role=\"img\" aria-label=\"Processing: Locate the evidence, Decide the mechanism, Explain and record\"><rect class=\"fl-panel\" x=\"262\" y=\"0\" width=\"584\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"272\" y=\"10\" width=\"106\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"325\" y=\"25\">PROCESSING</text><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 88C247 88 247 168 276 168\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 168H276\"/></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M282 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M212 248C247 248 247 168 276 168\"/></g><g class=\"fl-c-teal\"><rect class=\"fl-node\" x=\"282\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"290\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(316.4 116.0) scale(1.1)\"><rect class=\"w\" x=\"10\" y=\"3\" width=\"28\" height=\"34\" rx=\"3\"/><rect class=\"x-gold a n\" x=\"14\" y=\"14\" width=\"20\" height=\"6\" rx=\"1.5\" opacity=\".55\"/><path d=\"M15 10h18M15 17h14M15 24h18M15 31h10\"/><circle class=\"w\" cx=\"48\" cy=\"19\" r=\"9\"/><path class=\"x-gold\" d=\"M43 17h10M43 21h7\"/><path class=\"k\" d=\"M55 26l8 8\"/></g><circle class=\"fl-num\" cx=\"284\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"284\" y=\"108\">1</text><text class=\"fl-v\" x=\"294\" y=\"192\">Locate</text><text class=\"fl-o\" x=\"294\" y=\"213\">the evidence</text></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M480 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M430 168H474\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-node\" x=\"480\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"488\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(514.4 116.0) scale(1.1)\"><path class=\"t\" d=\"M13 9h28l15 11-15 11H13a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z\"/><circle class=\"w\" cx=\"44\" cy=\"20\" r=\"2.6\"/><path d=\"M17 17h17M17 23h11\"/></g><circle class=\"fl-num\" cx=\"482\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"482\" y=\"108\">2</text><text class=\"fl-v\" x=\"492\" y=\"192\">Decide</text><text class=\"fl-o\" x=\"492\" y=\"213\">the mechanism</text></g><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M678 168l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M628 168H672\"/></g><g class=\"fl-c-coral\"><rect class=\"fl-node\" x=\"678\" y=\"102\" width=\"148\" height=\"132\" rx=\"9\"/><rect class=\"fl-tb\" x=\"686\" y=\"110\" width=\"132\" height=\"56\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(712.4 116.0) scale(1.1)\"><rect class=\"w\" x=\"14\" y=\"4\" width=\"44\" height=\"32\" rx=\"3\"/><path class=\"t n\" d=\"M14 7a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3v6H14z\"/><path d=\"M14 13h44M20 20h24M20 26h32M20 31h16\"/></g><circle class=\"fl-num\" cx=\"680\" cy=\"104\" r=\"12\"/><text class=\"fl-numt\" x=\"680\" y=\"108\">3</text><text class=\"fl-v\" x=\"690\" y=\"192\">Explain</text><text class=\"fl-o\" x=\"690\" y=\"213\">and record</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 15,
+          "function_name": "main",
+          "code": "text(flow_output([('Mechanism label', 'electrostatic', 'charge', 'indigo'), ('Explanation', 'with its passages', 'explain', 'gold'), ('Structure view', 'the mutation site', 'site', 'blue'), ('Run record', 'model, tokens, hashes', 'record', 'slate')]))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-col fl-output\"><svg viewBox=\"850 0 250 310\" role=\"img\" aria-label=\"Output: Mechanism label, Explanation, Structure view, Run record\"><rect class=\"fl-panel\" x=\"886\" y=\"0\" width=\"214\" height=\"310\" rx=\"12\"/><rect class=\"fl-tag\" x=\"896\" y=\"10\" width=\"72\" height=\"22\" rx=\"6\"/><text class=\"fl-tagt\" x=\"932\" y=\"25\">OUTPUT</text><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M898 75l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 75 892 75\"/></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M898 137l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 137 892 137\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M898 199l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 199 892 199\"/></g><g class=\"fl-c-slate\"><path class=\"fl-tip\" d=\"M898 261l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M826 168C862 168 862 261 892 261\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-node\" x=\"898\" y=\"49\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"55\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 63.9) scale(0.5555555555555556)\"><circle class=\"x-blue t\" cx=\"17\" cy=\"20\" r=\"11\"/><circle class=\"x-red t\" cx=\"55\" cy=\"20\" r=\"11\"/><path class=\"d\" d=\"M29 20h14\"/><path class=\"x-blue k\" d=\"M12 20h10M17 15v10\"/><path class=\"x-red k\" d=\"M50 20h10\"/></g><text class=\"fl-t\" x=\"961\" y=\"73\">Mechanism label</text><text class=\"fl-s\" x=\"961\" y=\"90\">electrostatic</text></g><g class=\"fl-c-gold\"><rect class=\"fl-node\" x=\"898\" y=\"111\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"117\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 125.9) scale(0.5555555555555556)\"><path class=\"q\" d=\"M11 7v26\"/><rect class=\"a n\" x=\"18\" y=\"14\" width=\"38\" height=\"7\" rx=\"1.5\" opacity=\".45\"/><path d=\"M20 10h40M20 17.5h34M20 25h40M20 32h22\"/></g><text class=\"fl-t\" x=\"961\" y=\"135\">Explanation</text><text class=\"fl-s\" x=\"961\" y=\"152\">with its passages</text></g><g class=\"fl-c-blue\"><rect class=\"fl-node\" x=\"898\" y=\"173\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"179\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 187.9) scale(0.5555555555555556)\"><g transform=\"translate(14.7 0.4) scale(0.426)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"14.1\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"5.2\"/></g></g><text class=\"fl-t\" x=\"961\" y=\"197\">Structure view</text><text class=\"fl-s\" x=\"961\" y=\"214\">the mutation site</text></g><g class=\"fl-c-slate\"><rect class=\"fl-node\" x=\"898\" y=\"235\" width=\"192\" height=\"52\" rx=\"9\"/><rect class=\"fl-tb\" x=\"904\" y=\"241\" width=\"48\" height=\"40\" rx=\"6\"/><g class=\"fl-th\" transform=\"translate(908.0 249.9) scale(0.5555555555555556)\"><rect class=\"w\" x=\"13\" y=\"5\" width=\"46\" height=\"30\" rx=\"3\"/><path d=\"M13 15h46M13 25h46M28 10h24M28 20h16M28 30h26\"/><circle class=\"a n\" cx=\"20.5\" cy=\"10\" r=\"2\"/><circle class=\"a n\" cx=\"20.5\" cy=\"20\" r=\"2\"/><circle class=\"a n\" cx=\"20.5\" cy=\"30\" r=\"2\"/></g><text class=\"fl-t\" x=\"961\" y=\"259\">Run record</text><text class=\"fl-s\" x=\"961\" y=\"276\">model, tokens, hashes</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 16,
+          "function_name": "main",
+          "code": "text('## Labelling, step 1 in detail: locate the evidence')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Labelling, step 1 in detail: locate the evidence",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 17,
+          "function_name": "main",
+          "code": "text(strip(1))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl-strip\"><span class=\"fl-c-teal on\"><b>1</b>Locate the evidence</span><i></i><span class=\"fl-c-indigo\"><b>2</b>Decide the mechanism</span><i></i><span class=\"fl-c-coral\"><b>3</b>Explain and record</span></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 18,
+          "function_name": "main",
+          "code": "text(locate_detail())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 208\" role=\"img\" aria-label=\"Step 1 in detail: mutation, search of the paper, tables and lists dropped, evidence passages\"><g class=\"fl-c-rose\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"12\" width=\"210\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"43\">Mutation</text><text class=\"fl-s\" x=\"13\" y=\"62\">D364A on chain B,</text><text class=\"fl-s\" x=\"13\" y=\"79\">Asp164 in the paper</text></g><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M280 55l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M210 55H274\"/></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-step\" x=\"280\" y=\"12\" width=\"220\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"293\" y=\"43\">Search the paper</text><text class=\"fl-s\" x=\"293\" y=\"62\">sentences that name</text><text class=\"fl-s\" x=\"293\" y=\"79\">Asp164</text></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M570 55l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M500 55H564\"/></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-step\" x=\"570\" y=\"12\" width=\"220\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"583\" y=\"43\">Drop tables and lists</text><text class=\"fl-s\" x=\"583\" y=\"62\">sentences naming</text><text class=\"fl-s\" x=\"583\" y=\"79\">more than 15 residues</text></g><g class=\"fl-c-teal\"><path class=\"fl-tip\" d=\"M860 55l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M790 55H854\"/></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"860\" y=\"12\" width=\"190\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"873\" y=\"43\">Evidence</text><text class=\"fl-s\" x=\"873\" y=\"62\">passages, each</text><text class=\"fl-s\" x=\"873\" y=\"79\">with its page</text></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"315\" y=\"146\" width=\"150\" height=\"56\" rx=\"9\"/><text class=\"fl-t\" x=\"328\" y=\"170\">Paper PDF</text><text class=\"fl-s\" x=\"328\" y=\"190\">its text layer</text></g><g class=\"fl-c-gold\"><path class=\"fl-link\" d=\"M390 146V105\"/><path class=\"fl-tip\" d=\"M390 99l-4.5 8h9z\"/></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 19,
+          "function_name": "main",
+          "code": "text(picture('images/evidence_page.png', 'The sentence found in the paper for Asp164', 'Found in the paper: Clackson et al. 1998, page 4. The sentence naming Asp164 (rose) is kept with its neighbours.', 'm'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<figure class=\"lesson-figure fl-pic fl-pic-m\"><div class=\"figure-strip\"><button type=\"button\" class=\"figure-thumb\" data-figure=\"images/evidence_page.png\"><img src=\"images/evidence_page.png\" alt=\"The sentence found in the paper for Asp164\"><span>Enlarge figure \u2197</span></button></div><figcaption class=\"lesson-cite\">Found in the paper: Clackson et al. 1998, page 4. The sentence naming Asp164 (rose) is kept with its neighbours.</figcaption></figure>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 20,
+          "function_name": "main",
+          "code": "text('- With a curated **quote** as input, the quote is the evidence and nothing is searched.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- With a curated **quote** as input, the quote is the evidence and nothing is searched.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 21,
+          "function_name": "main",
+          "code": "text(\"- The text comes from the PDF's text layer, so a scanned paper needs OCR first.\")"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The text comes from the PDF's text layer, so a scanned paper needs OCR first.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 22,
+          "function_name": "main",
+          "code": "text('## Labelling, step 2 in detail: decide the mechanism')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Labelling, step 2 in detail: decide the mechanism",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 23,
+          "function_name": "main",
+          "code": "text(strip(2))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl-strip\"><span class=\"fl-c-teal\"><b>1</b>Locate the evidence</span><i></i><span class=\"fl-c-indigo on\"><b>2</b>Decide the mechanism</span><i></i><span class=\"fl-c-coral\"><b>3</b>Explain and record</span></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 24,
+          "function_name": "main",
+          "code": "text(decide_detail())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 248\" role=\"img\" aria-label=\"Step 2 in detail: the evidence names one interaction, several, or none, and that decides how it is labelled\"><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"90\" width=\"150\" height=\"68\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"120\">Evidence</text><text class=\"fl-s\" x=\"13\" y=\"140\">passages or quote</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M190 124l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M150 124H184\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-ask\" x=\"190\" y=\"86\" width=\"200\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"203\" y=\"120\">Which interactions</text><text class=\"fl-s\" x=\"203\" y=\"140\">does the evidence name?</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M486 42l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"472\" y=\"34\">one</text><path class=\"fl-link\" d=\"M390 124C438 124 438 42 480 42\"/></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-step\" x=\"486\" y=\"10\" width=\"320\" height=\"64\" rx=\"9\"/><text class=\"fl-t\" x=\"499\" y=\"38\">Take its class</text><text class=\"fl-s\" x=\"499\" y=\"58\">no model call</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M872 124l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M806 42C839 42 839 124 866 124\"/></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M486 124l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"472\" y=\"116\">several</text><path class=\"fl-link\" d=\"M390 124H480\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-step\" x=\"486\" y=\"92\" width=\"320\" height=\"64\" rx=\"9\"/><text class=\"fl-t\" x=\"499\" y=\"120\">Let the PDB contacts choose</text><text class=\"fl-s\" x=\"499\" y=\"140\">the agent picks only if they do not settle it</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M872 124l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M806 124H866\"/></g><g class=\"fl-c-magenta\"><path class=\"fl-tip\" d=\"M486 206l-8 -4.5v9z\"/><text class=\"fl-lab\" x=\"472\" y=\"224\">none</text><path class=\"fl-link\" d=\"M390 124C438 124 438 206 480 206\"/></g><g class=\"fl-c-magenta\"><rect class=\"fl-n fl-n-step\" x=\"486\" y=\"174\" width=\"320\" height=\"64\" rx=\"9\"/><text class=\"fl-t\" x=\"499\" y=\"202\">Ask the LLM agent</text><text class=\"fl-s\" x=\"499\" y=\"222\">one model call, on the evidence</text></g><g class=\"fl-c-magenta\"><path class=\"fl-tip\" d=\"M872 124l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M806 206C839 206 839 124 866 124\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"872\" y=\"90\" width=\"178\" height=\"68\" rx=\"9\"/><text class=\"fl-t\" x=\"885\" y=\"120\">Mechanism labels</text><text class=\"fl-s\" x=\"885\" y=\"140\">primary first</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 25,
+          "function_name": "main",
+          "code": "text(site_figure())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 228\" role=\"img\" aria-label=\"PDB 1A22: the hormone and its receptor, and enlarged the mutated Asp164 next to Arg64 of the hormone, 2.9 angstrom apart\"><g class=\"fl-c-rose\"><path class=\"fl-zoom\" d=\"M114 95L500 16M114 115L500 212\"/><rect class=\"fl-n fl-zoombox\" x=\"500\" y=\"8\" width=\"542\" height=\"212\" rx=\"10\"/></g><g class=\"fl-th fl-c-blue\"><g transform=\"translate(16.0 14.0) scale(2.150)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"6.0\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"1.0\"/></g></g><g><path class=\"tr trA\" d=\"M300 91h26\"/><text class=\"fl-s\" x=\"334\" y=\"96\">hormone, chain A</text><path class=\"tr trB\" d=\"M300 115h26\"/><text class=\"fl-s\" x=\"334\" y=\"120\">receptor, chain B</text></g><g class=\"fl-site\" transform=\"translate(620.6 30.0) scale(1.25)\"><path class=\"sb\" d=\"M0.0 100.2L30.5 95.3\"/><path class=\"sb\" d=\"M30.5 95.3L61.1 80.0\"/><path class=\"sb\" d=\"M61.1 80.0L91.1 72.0\"/><path class=\"sb\" d=\"M91.1 72.0L115.5 50.1\"/><path class=\"sb\" d=\"M115.5 50.1L123.9 18.1\"/><path class=\"sb\" d=\"M123.9 18.1L111.1 4.5\"/><path class=\"sb\" d=\"M123.9 18.1L146.1 0.0\"/><path class=\"sb\" d=\"M240.6 107.2L205.1 94.8\"/><path class=\"sb\" d=\"M205.1 94.8L207.1 77.0\"/><path class=\"sb\" d=\"M207.1 77.0L235.4 64.2\"/><path class=\"sb\" d=\"M207.1 77.0L180.4 75.5\"/><path class=\"sd\" d=\"M115.5 50.1L180.4 75.5\"/><text class=\"sdt\" x=\"144.3\" y=\"49.3\">2.9 \u00c5</text><path class=\"sd\" d=\"M146.1 0.0L180.4 75.5\"/><text class=\"sdt\" x=\"172.1\" y=\"24.9\">3.3 \u00c5</text><circle class=\"sa sC\" cx=\"0.0\" cy=\"100.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"30.5\" cy=\"95.3\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"61.1\" cy=\"80.0\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"91.1\" cy=\"72.0\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"115.5\" cy=\"50.1\" r=\"8\"/><circle class=\"sa sC\" cx=\"123.9\" cy=\"18.1\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"111.1\" cy=\"4.5\" r=\"8\"/><circle class=\"sa sN\" cx=\"146.1\" cy=\"0.0\" r=\"8\"/><circle class=\"sa sC\" cx=\"240.6\" cy=\"107.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"205.1\" cy=\"94.8\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"207.1\" cy=\"77.0\" r=\"6.5\"/><circle class=\"sa sO\" cx=\"235.4\" cy=\"64.2\" r=\"8\"/><circle class=\"sa sO\" cx=\"180.4\" cy=\"75.5\" r=\"8\"/></g><text class=\"fl-t\" x=\"516\" y=\"206\">Arg64 of the hormone</text><text class=\"fl-t\" x=\"1026\" y=\"206\" text-anchor=\"end\">Asp164 of the receptor</text><g class=\"fl-site\"><circle class=\"sa sC\" cx=\"518\" cy=\"28\" r=\"5\"/><text class=\"fl-s\" x=\"528\" y=\"33\">carbon</text><circle class=\"sa sN\" cx=\"592\" cy=\"28\" r=\"6\"/><text class=\"fl-s\" x=\"603\" y=\"33\">nitrogen</text><circle class=\"sa sO\" cx=\"678\" cy=\"28\" r=\"6\"/><text class=\"fl-s\" x=\"689\" y=\"33\">oxygen</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 26,
+          "function_name": "main",
+          "code": "text('- The PDB contacts at this site, drawn from the coordinates of 1A22: Arg64 of the hormone lies 2.9 \u00c5 from Asp164 of the receptor.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The PDB contacts at this site, drawn from the coordinates of 1A22: Arg64 of the hormone lies 2.9 \u00c5 from Asp164 of the receptor.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 27,
+          "function_name": "main",
+          "code": "text('- The example sentence says only \"interacts with\", so it names no interaction: the agent is asked, and answers **electrostatic**.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The example sentence says only \"interacts with\", so it names no interaction: the agent is asked, and answers **electrostatic**.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 28,
+          "function_name": "main",
+          "code": "text('- The model is asked only where the evidence does not settle the label: about a third of the first-500 records.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The model is asked only where the evidence does not settle the label: about a third of the first-500 records.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 29,
+          "function_name": "main",
+          "code": "text('- The rule sets that have a validator script (rules v4, statement rules) run it on the written record.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The rule sets that have a validator script (rules v4, statement rules) run it on the written record.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 30,
+          "function_name": "main",
+          "code": "text('## Labelling, step 3 in detail: explain and record')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Labelling, step 3 in detail: explain and record",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 31,
+          "function_name": "main",
+          "code": "text(strip(3))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl-strip\"><span class=\"fl-c-teal\"><b>1</b>Locate the evidence</span><i></i><span class=\"fl-c-indigo\"><b>2</b>Decide the mechanism</span><i></i><span class=\"fl-c-coral on\"><b>3</b>Explain and record</span></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 32,
+          "function_name": "main",
+          "code": "text(record_detail())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 228\" role=\"img\" aria-label=\"Step 3 in detail: the label is written out with its explanation, a structure view and a run record\"><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"76\" width=\"176\" height=\"76\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"102\">Decision</text><text class=\"fl-s\" x=\"13\" y=\"121\">labels and how they</text><text class=\"fl-s\" x=\"13\" y=\"138\">were reached</text></g><g class=\"fl-c-indigo\"><path class=\"fl-tip\" d=\"M262 30l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M176 114C219 114 219 30 256 30\"/></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"262\" y=\"7\" width=\"788\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"277\" y=\"35\">Mechanism label</text><text class=\"fl-s\" x=\"430\" y=\"35\">every label, primary first</text></g><g class=\"fl-c-gold\"><path class=\"fl-tip\" d=\"M262 86l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M176 114C219 114 219 86 256 86\"/></g><g class=\"fl-c-gold\"><rect class=\"fl-n fl-n-data\" x=\"262\" y=\"63\" width=\"788\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"277\" y=\"91\">Explanation</text><text class=\"fl-s\" x=\"430\" y=\"91\">the passages used, with the residue highlighted</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M262 142l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M176 114C219 114 219 142 256 142\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-data\" x=\"262\" y=\"119\" width=\"788\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"277\" y=\"147\">Structure view</text><text class=\"fl-s\" x=\"430\" y=\"147\">the site and its neighbours within 4.5 \u00c5; a wild-type mismatch is flagged</text></g><g class=\"fl-c-slate\"><path class=\"fl-tip\" d=\"M262 198l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M176 114C219 114 219 198 256 198\"/></g><g class=\"fl-c-slate\"><rect class=\"fl-n fl-n-data\" x=\"262\" y=\"175\" width=\"788\" height=\"46\" rx=\"9\"/><text class=\"fl-t\" x=\"277\" y=\"203\">Run record</text><text class=\"fl-s\" x=\"430\" y=\"203\">model, sandbox, tokens, and SHA-256 of the prompt and skill files</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 33,
+          "function_name": "main",
+          "code": "text(picture('images/result_page.png', 'The result page for D364A on chain B of 1A22', 'The result page for this record: label, explanation, route, structure view and provenance.', 's'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<figure class=\"lesson-figure fl-pic fl-pic-s\"><div class=\"figure-strip\"><button type=\"button\" class=\"figure-thumb\" data-figure=\"images/result_page.png\"><img src=\"images/result_page.png\" alt=\"The result page for D364A on chain B of 1A22\"><span>Enlarge figure \u2197</span></button></div><figcaption class=\"lesson-cite\">The result page for this record: label, explanation, route, structure view and provenance.</figcaption></figure>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "mutmech_final.py",
+          "line_number": 34,
+          "function_name": "main",
+          "code": "text('- Everything goes into one `result.json` per run, so a label can be traced back and run again.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Everything goes into one `result.json` per run, so a label can be traced back and run again.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    }
+  ]
+}

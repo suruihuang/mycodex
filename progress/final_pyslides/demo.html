@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MutMech | From a paper to a mechanism</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css?v=2">
+</head>
+<body>
+<!-- A fixed 1280 x 720 stage, scaled to the window. demo.js draws every element as a function of the time t, so the
+     page plays like a video and any moment can be opened with ?t=<seconds>. -->
+<div id="fit">
+  <div id="stage" aria-label="Animated walk through one record: from a page of a paper to its mechanism label">
+    <p id="caption"></p>
+
+    <div id="page">
+      <img src="images/paper_page.png" alt="Page 4 of Clackson et al. 1998">
+      <div id="marks"></div>
+      <div id="scan"></div>
+    </div>
+    <p id="source">Clackson et al. 1998, page 4</p>
+
+    <section id="quote" class="card">
+      <p class="eyebrow">Quote found in the paper</p>
+      <p id="quote-text"></p>
+    </section>
+
+    <section id="work" class="card">
+      <ol id="steps">
+        <li data-step="0"><b>1</b>Locate the evidence</li>
+        <li data-step="1"><b>2</b>Decide the mechanism</li>
+        <li data-step="2"><b>3</b>Explain and record</li>
+      </ol>
+      <dl id="log"></dl>
+      <div id="agent"><span></span><span></span><span></span><em>agent reading the quote</em></div>
+    </section>
+
+    <section id="result" class="card">
+      <p class="eyebrow">Mechanism</p>
+      <p id="label">electrostatic</p>
+      <p id="record">D364A on chain B · PDB 1A22</p>
+      <p id="why">Asp164 of the receptor is negatively charged and pairs with Arg64 of the hormone. Alanine has no charge, so the pair is lost.</p>
+      <p id="basis">Inferred from the quoted contact and the chemistry of the two residues; one model call.</p>
+    </section>
+
+    <section id="view" class="card">
+      <p class="eyebrow" id="view-title">Structure · PDB 1A22</p>
+      <canvas id="mol" width="960" height="636"></canvas>
+      <p id="view-note"></p>
+    </section>
+
+    <div id="bar">
+      <button id="play" type="button" aria-label="Play or pause">Pause</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the animation">
+      <span id="clock">0:00</span>
+      <button id="again" type="button">Restart</button>
+      <a href="index.html">Slides</a>
+    </div>
+  </div>
+</div>
+<script src="demo_data.js?v=1"></script>
+<script src="demo.js?v=3"></script>
+</body>
+</html>

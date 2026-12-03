@@ -1,0 +1,297 @@
+{
+  "files": {
+    "terms_mutation.py": "from edtrace import text\nfrom terms_parts import name_decoder, sequence_rows  # @hide\n\n\ndef main():\n    text('## What is a mutation?')\n    text('A protein is a chain of amino acids. A **mutation**, here, is a substitution: one amino acid of the chain is replaced by another.')\n    text(name_decoder())\n    text('- Alanine is the usual replacement. It cuts the side chain back to its first carbon, so the experiment asks what that side chain contributed.')\n    text('## What is the wild type?')\n    text('The **wild type** is the protein as it occurs in nature, before any substitution. A mutant is always compared against it.')\n    text(sequence_rows())\n    text('- In a name like D364A, the first letter is the wild-type residue.')\n    text('- The tool checks that letter against the structure. A mismatch means the wrong chain, the wrong numbering or the wrong entry.')\n    text('## Why we need it')\n    text('- Each of the 1,133 records in the table is one mutation: it is the unit we label.')\n    text('- Substituting one residue at a time is how the contribution of each residue to binding is measured.')\n    text('- To label a record we must first know exactly which residue of which chain is meant.')\n"
+  },
+  "hidden_line_numbers": {
+    "terms_mutation.py": [
+      2
+    ]
+  },
+  "steps": [
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 5,
+          "function_name": "main",
+          "code": "def main():"
+        }
+      ],
+      "env": {},
+      "renderings": []
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 6,
+          "function_name": "main",
+          "code": "text('## What is a mutation?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## What is a mutation?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 7,
+          "function_name": "main",
+          "code": "text('A protein is a chain of amino acids. A **mutation**, here, is a substitution: one amino acid of the chain is replaced by another.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "A protein is a chain of amino acids. A **mutation**, here, is a substitution: one amino acid of the chain is replaced by another.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 8,
+          "function_name": "main",
+          "code": "text(name_decoder())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 186\" role=\"img\" aria-label=\"D364A on chain B reads: aspartate, the original amino acid, at position 364 of chain B, replaced by alanine\"><g class=\"fl-c-blue\"><rect class=\"fl-tile\" x=\"93\" y=\"6\" width=\"64\" height=\"62\" rx=\"12\"/><text class=\"fl-big\" x=\"125\" y=\"50\">D</text><path class=\"fl-link\" d=\"M125 70V92\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"94\" width=\"250\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"125\">The original amino acid</text><text class=\"fl-s\" x=\"13\" y=\"144\">aspartate (Asp, D):</text><text class=\"fl-s\" x=\"13\" y=\"161\">the wild-type residue</text></g><g class=\"fl-c-slate\"><rect class=\"fl-tile\" x=\"339\" y=\"6\" width=\"96\" height=\"62\" rx=\"12\"/><text class=\"fl-big\" x=\"387\" y=\"50\">364</text><path class=\"fl-link\" d=\"M387 70V92\"/></g><g class=\"fl-c-slate\"><rect class=\"fl-n fl-n-data\" x=\"262\" y=\"94\" width=\"250\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"275\" y=\"125\">Its position</text><text class=\"fl-s\" x=\"275\" y=\"144\">residue 364 of the chain,</text><text class=\"fl-s\" x=\"275\" y=\"161\">as numbered in the PDB file</text></g><g class=\"fl-c-rose\"><rect class=\"fl-tile\" x=\"617\" y=\"6\" width=\"64\" height=\"62\" rx=\"12\"/><text class=\"fl-big\" x=\"649\" y=\"50\">A</text><path class=\"fl-link\" d=\"M649 70V92\"/></g><g class=\"fl-c-rose\"><rect class=\"fl-n fl-n-data\" x=\"524\" y=\"94\" width=\"250\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"537\" y=\"125\">The replacement</text><text class=\"fl-s\" x=\"537\" y=\"144\">alanine (Ala, A):</text><text class=\"fl-s\" x=\"537\" y=\"161\">the mutant residue</text></g><g class=\"fl-c-coral\"><rect class=\"fl-tile\" x=\"837\" y=\"6\" width=\"150\" height=\"62\" rx=\"12\"/><text class=\"fl-big\" x=\"912\" y=\"50\">chain B</text><path class=\"fl-link\" d=\"M912 70V92\"/></g><g class=\"fl-c-coral\"><rect class=\"fl-n fl-n-data\" x=\"786\" y=\"94\" width=\"252\" height=\"86\" rx=\"9\"/><text class=\"fl-t\" x=\"799\" y=\"125\">Which protein</text><text class=\"fl-s\" x=\"799\" y=\"144\">chain B of entry 1A22,</text><text class=\"fl-s\" x=\"799\" y=\"161\">the hormone receptor</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 9,
+          "function_name": "main",
+          "code": "text('- Alanine is the usual replacement. It cuts the side chain back to its first carbon, so the experiment asks what that side chain contributed.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Alanine is the usual replacement. It cuts the side chain back to its first carbon, so the experiment asks what that side chain contributed.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 10,
+          "function_name": "main",
+          "code": "text('## What is the wild type?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## What is the wild type?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 11,
+          "function_name": "main",
+          "code": "text('The **wild type** is the protein as it occurs in nature, before any substitution. A mutant is always compared against it.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "The **wild type** is the protein as it occurs in nature, before any substitution. A mutant is always compared against it.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 12,
+          "function_name": "main",
+          "code": "text(sequence_rows())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 190\" role=\"img\" aria-label=\"Residues 359 to 369 of the receptor chain in the wild type and in the mutant D364A: only residue 364 differs\"><g class=\"fl-c-blue\"><text class=\"fl-v\" x=\"0\" y=\"56\">Wild type</text><text class=\"fl-s\" x=\"0\" y=\"76\">as found in nature</text></g><g class=\"fl-c-blue\"><rect class=\"fl-res\" x=\"190\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"213.0\" y=\"58.0\">A</text><text class=\"fl-s fl-mid2\" x=\"213.0\" y=\"20\">359</text><rect class=\"fl-res\" x=\"242\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"265.0\" y=\"58.0\">P</text><rect class=\"fl-res\" x=\"294\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"317.0\" y=\"58.0\">R</text><rect class=\"fl-res\" x=\"346\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"369.0\" y=\"58.0\">N</text><rect class=\"fl-res\" x=\"398\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"421.0\" y=\"58.0\">A</text><rect class=\"fl-res fl-res-hot\" x=\"450\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl fl-resl-hot\" x=\"473.0\" y=\"58.0\">D</text><text class=\"fl-s fl-mid2\" x=\"473.0\" y=\"20\">364</text><rect class=\"fl-res\" x=\"502\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"525.0\" y=\"58.0\">I</text><rect class=\"fl-res\" x=\"554\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"577.0\" y=\"58.0\">Q</text><rect class=\"fl-res\" x=\"606\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"629.0\" y=\"58.0\">K</text><rect class=\"fl-res\" x=\"658\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"681.0\" y=\"58.0\">G</text><rect class=\"fl-res\" x=\"710\" y=\"28\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"733.0\" y=\"58.0\">W</text><text class=\"fl-s fl-mid2\" x=\"733.0\" y=\"20\">369</text></g><g class=\"fl-c-rose\"><text class=\"fl-v\" x=\"0\" y=\"156\">Mutant D364A</text><text class=\"fl-s\" x=\"0\" y=\"176\">made in the laboratory</text></g><g class=\"fl-c-rose\"><rect class=\"fl-res\" x=\"190\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"213.0\" y=\"158.0\">A</text><rect class=\"fl-res\" x=\"242\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"265.0\" y=\"158.0\">P</text><rect class=\"fl-res\" x=\"294\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"317.0\" y=\"158.0\">R</text><rect class=\"fl-res\" x=\"346\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"369.0\" y=\"158.0\">N</text><rect class=\"fl-res\" x=\"398\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"421.0\" y=\"158.0\">A</text><rect class=\"fl-res fl-res-hot\" x=\"450\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl fl-resl-hot\" x=\"473.0\" y=\"158.0\">A</text><rect class=\"fl-res\" x=\"502\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"525.0\" y=\"158.0\">I</text><rect class=\"fl-res\" x=\"554\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"577.0\" y=\"158.0\">Q</text><rect class=\"fl-res\" x=\"606\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"629.0\" y=\"158.0\">K</text><rect class=\"fl-res\" x=\"658\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"681.0\" y=\"158.0\">G</text><rect class=\"fl-res\" x=\"710\" y=\"128\" width=\"46\" height=\"46\" rx=\"7\"/><text class=\"fl-resl\" x=\"733.0\" y=\"158.0\">W</text></g><g class=\"fl-c-rose\"><path class=\"fl-link\" d=\"M473.0 78V118\"/><path class=\"fl-tip\" d=\"M473.0 126l-4.5 -8h9z\"/></g><g class=\"fl-c-slate\"><rect class=\"fl-n fl-n-data\" x=\"792\" y=\"28\" width=\"258\" height=\"146\" rx=\"9\"/><text class=\"fl-t\" x=\"805\" y=\"80\">One residue differs</text><text class=\"fl-s\" x=\"805\" y=\"100\">Everything else in the chain</text><text class=\"fl-s\" x=\"805\" y=\"116\">is the same, so a change in</text><text class=\"fl-s\" x=\"805\" y=\"134\">binding is due to this residue.</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 13,
+          "function_name": "main",
+          "code": "text('- In a name like D364A, the first letter is the wild-type residue.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- In a name like D364A, the first letter is the wild-type residue.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 14,
+          "function_name": "main",
+          "code": "text('- The tool checks that letter against the structure. A mismatch means the wrong chain, the wrong numbering or the wrong entry.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The tool checks that letter against the structure. A mismatch means the wrong chain, the wrong numbering or the wrong entry.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 15,
+          "function_name": "main",
+          "code": "text('## Why we need it')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Why we need it",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 16,
+          "function_name": "main",
+          "code": "text('- Each of the 1,133 records in the table is one mutation: it is the unit we label.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Each of the 1,133 records in the table is one mutation: it is the unit we label.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 17,
+          "function_name": "main",
+          "code": "text('- Substituting one residue at a time is how the contribution of each residue to binding is measured.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Substituting one residue at a time is how the contribution of each residue to binding is measured.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_mutation.py",
+          "line_number": 18,
+          "function_name": "main",
+          "code": "text('- To label a record we must first know exactly which residue of which chain is meant.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- To label a record we must first know exactly which residue of which chain is meant.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "files": {
+    "terms_pdb.py": "from edtrace import text\nfrom terms_parts import entry_figure, pdb_uses  # @hide\n\n\ndef main():\n    text('## What is PDB?')\n    text('The **Protein Data Bank** (PDB) is the public archive of protein structures solved by experiment. Each entry is one structure, with a four-character ID.')\n    text(entry_figure())\n    text('- Drawn from the coordinates of entry 1A22; the circle marks residue 364 of chain B.')\n    text('- A paper may number a residue differently from the file: this one is 364 in the file and Asp164 in the paper.')\n    text('## Why we need it')\n    text(pdb_uses())\n    text('- The 1,133 records of the table come from 140 PDB entries.')\n"
+  },
+  "hidden_line_numbers": {
+    "terms_pdb.py": [
+      2
+    ]
+  },
+  "steps": [
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 5,
+          "function_name": "main",
+          "code": "def main():"
+        }
+      ],
+      "env": {},
+      "renderings": []
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 6,
+          "function_name": "main",
+          "code": "text('## What is PDB?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## What is PDB?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 7,
+          "function_name": "main",
+          "code": "text('The **Protein Data Bank** (PDB) is the public archive of protein structures solved by experiment. Each entry is one structure, with a four-character ID.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "The **Protein Data Bank** (PDB) is the public archive of protein structures solved by experiment. Each entry is one structure, with a four-character ID.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 8,
+          "function_name": "main",
+          "code": "text(entry_figure())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 238\" role=\"img\" aria-label=\"PDB entry 1A22 holds two chains, the hormone and its receptor, with numbered residues and atom coordinates\"><g class=\"fl-th fl-c-blue\"><g transform=\"translate(8.0 8.0) scale(2.250)\"><path class=\"tr trA\" d=\"M35.9 0.0L37.6 3.0L38.0 5.1L39.1 7.1L39.8 10.2L39.6 13.5L40.5 15.0L40.0 14.7L37.5 15.6L37.3 18.4L38.4 19.6L36.8 19.7L34.7 21.5L35.5 24.2L36.0 25.0L33.7 25.7L32.5 28.3L33.8 30.3L33.2 30.6L30.8 31.9L30.8 34.7L32.1 36.1L30.5 36.7L28.6 38.8L29.8 41.4L30.6 42.3L28.5 42.8L27.3 45.3L28.5 47.7L28.2 48.3L25.6 49.5L25.4 52.1L26.6 54.0L25.0 54.8L21.9 55.8L21.1 58.2L21.9 61.4L21.4 63.9L18.6 64.5L16.8 62.4L17.0 60.9L15.6 61.9L13.0 61.6L12.3 59.1L12.4 58.6L10.2 59.6L7.4 58.0L5.3 54.7L4.4 52.7L6.4 51.8L8.9 50.7L9.4 47.9L9.0 43.8L8.8 40.0L9.7 38.8L9.5 39.4L8.2 38.4L9.3 36.7L12.1 37.1L15.8 38.5L19.1 41.0L21.7 44.1L25.2 45.2L27.8 44.2L26.8 42.9L24.7 41.0L25.6 38.4L27.0 36.5L25.4 34.9L23.6 31.8L24.1 27.8L24.4 24.7L22.1 24.0L20.6 26.1L21.8 27.1L21.4 25.5L18.9 25.7L18.4 27.9L19.4 27.6L17.9 26.0L15.7 27.2L16.3 28.9L16.7 27.5L14.4 26.7L12.9 28.5L13.7 28.7L13.1 27.0L11.2 27.8L11.7 30.5L13.6 30.9L13.1 31.0L12.9 33.5L15.0 34.9L16.6 34.8L17.6 36.7L19.8 38.2L22.0 36.8L23.0 36.6L24.4 38.8L27.6 40.0L30.7 38.8L32.6 36.1L33.9 33.3L32.5 31.7L28.6 31.4L24.5 30.5L21.7 28.0L22.4 25.3L24.7 25.0L24.0 25.8L22.4 23.9L23.6 21.7L24.6 22.2L22.9 22.0L22.3 19.6L24.4 18.5L24.6 19.5L22.6 18.5L23.1 16.1L25.1 16.2L24.2 17.0L22.9 15.2L24.6 13.6L25.7 14.6L24.1 14.4L24.2 12.1L26.4 12.0L26.1 13.6L20.0 17.0M11.1 23.9L7.4 28.2L8.8 27.2L8.4 24.5L5.9 24.1L5.0 25.4L5.9 26.0L6.8 28.0L5.9 30.7L4.3 32.5L2.9 34.8L1.1 37.3L1.3 41.6M4.5 47.1L8.2 49.0L10.6 49.7L10.4 49.7L10.5 47.2L13.1 46.0L14.9 47.0L14.3 46.0L15.2 43.4L17.9 43.4L18.6 44.3L18.2 42.4L20.2 40.3L22.6 40.9L22.4 40.9L22.3 38.4L24.6 37.0L26.2 37.7L25.7 36.5L26.6 33.7L29.3 33.4L29.9 34.0L29.1 32.2L30.7 29.9L33.2 30.2L33.2 29.9L33.2 27.4L35.8 26.2L37.8 26.7L37.3 25.2L37.9 22.2L41.3 20.8L45.1 21.8L46.8 24.1L46.2 26.5L46.6 29.2L49.9 30.9L54.7 31.2\"/><path class=\"tr trB\" d=\"M31.8 82.8L31.8 78.1L33.3 74.4L35.6 71.4L35.7 68.0L34.9 64.1L35.5 60.3L37.2 57.0L39.0 54.1L38.3 51.4L35.2 50.3L33.3 52.2L33.1 55.9L33.4 60.2L33.6 64.4L34.2 68.2L35.3 71.9L36.2 75.7L34.4 81.5M29.5 88.5L27.4 90.9L27.8 88.1L26.9 84.1L25.2 80.1L23.2 76.2L20.7 72.5L18.4 68.6L16.4 64.4L14.6 60.3L12.5 56.9L10.0 54.2L7.3 51.8L5.2 52.1L5.3 55.5L6.0 59.2L6.1 61.5L7.2 64.2L9.3 67.8L12.3 70.2L16.0 71.8L19.9 72.9L23.4 72.3L26.1 71.0L29.3 71.9L32.8 74.0L36.0 73.5L38.2 70.9L39.6 70.5L40.6 73.8L39.6 77.2L37.2 77.1L34.7 74.1L32.9 70.5L31.7 66.7L30.6 63.1L30.1 59.3L28.6 56.5L25.7 56.7L24.5 57.5L24.7 55.5L24.3 52.1L23.5 49.5L21.5 49.2L19.2 51.8L18.7 55.9L19.1 60.3L19.8 64.7L20.8 69.1L22.0 73.5L22.6 77.7L22.2 82.0L21.4 86.5L19.9 89.7L18.3 89.4L17.6 85.9L19.3 82.5L22.3 80.2L23.2 76.7L22.6 72.1L22.4 67.5L22.3 63.0L23.0 58.7L24.8 55.5L27.3 53.2L29.3 51.6L30.8 52.7L33.4 54.2L36.9 53.8L40.8 53.2L44.6 53.3L48.5 53.7L52.5 52.7L55.7 50.5L59.1 49.6L62.6 48.9L65.7 47.6L69.2 45.6L72.7 42.6L75.9 39.5L77.8 36.3L78.7 33.4L82.9 33.1M88.3 36.2L88.6 38.7L85.2 38.8L81.7 37.6L78.2 37.0L74.9 37.3L71.4 38.4L68.1 40.0L64.8 41.7L61.4 43.3L57.4 44.3L53.5 45.7L51.0 47.9L48.8 49.1L45.8 48.7L43.5 46.2L42.6 42.4L43.3 38.9L42.9 36.2L40.1 35.2L37.6 36.3L37.0 38.9L39.0 40.1L42.2 40.0L45.5 40.7L48.9 41.7L52.3 43.3L55.7 45.2L59.4 46.8L63.2 48.8L67.2 50.6L71.2 52.5L74.4 55.1L76.0 58.4L75.8 60.4L73.2 60.7L69.3 60.3L66.5 57.8L65.2 53.7L63.8 49.8L61.4 46.6L59.0 43.1L56.0 40.5L53.8 39.2L52.8 37.3L52.7 35.5L54.8 35.7L58.4 36.9L61.8 36.9L64.8 36.3L67.9 36.7L70.8 37.5L74.0 37.5L77.1 38.7L79.5 41.9L82.6 44.2L85.7 46.0L86.4 48.9L84.1 51.6L80.3 52.8L76.0 53.1L71.5 52.9L67.2 52.3L62.9 51.6L58.6 50.7L54.2 49.8L49.8 48.6L45.4 47.0L42.0 44.5L39.8 42.1L37.4 42.5L36.2 46.0L37.5 50.0L41.1 52.2L44.9 53.5L47.9 55.4L51.5 56.9L55.5 56.4L59.1 56.2L62.7 57.0L66.4 56.1L70.2 54.3L74.0 52.9L77.8 51.2L81.5 49.1L84.9 46.5L88.5 44.5L92.4 43.4L96.2 42.6L100.0 43.7\"/><circle class=\"x-rose d\" cx=\"41.6\" cy=\"42.3\" r=\"5.8\"/><circle class=\"x-rose a n\" cx=\"41.6\" cy=\"42.3\" r=\"1.0\"/></g></g><g class=\"fl-c-slate\"><text class=\"fl-big fl-start\" x=\"300\" y=\"40\">1A22</text><text class=\"fl-s\" x=\"412\" y=\"28\">a four-character entry ID:</text><text class=\"fl-s\" x=\"412\" y=\"46\">human growth hormone bound to its receptor</text></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-data\" x=\"300\" y=\"64\" width=\"750\" height=\"42\" rx=\"9\"/><text class=\"fl-t\" x=\"314\" y=\"90\">Chains</text><text class=\"fl-s\" x=\"412\" y=\"90\">A, the hormone (180 residues in the file)  \u00b7  B, the receptor (192 residues in the file)</text></g><g class=\"fl-c-teal\"><rect class=\"fl-n fl-n-data\" x=\"300\" y=\"114\" width=\"750\" height=\"42\" rx=\"9\"/><text class=\"fl-t\" x=\"314\" y=\"140\">Residues</text><text class=\"fl-s\" x=\"412\" y=\"140\">numbered along each chain: 1 to 191 on A, 233 to 437 on B</text></g><g class=\"fl-c-indigo\"><rect class=\"fl-n fl-n-data\" x=\"300\" y=\"164\" width=\"750\" height=\"42\" rx=\"9\"/><text class=\"fl-t\" x=\"314\" y=\"190\">Atoms</text><text class=\"fl-s\" x=\"412\" y=\"190\">x, y, z for every atom, so distances can be measured: Arg64 to Asp164 is 2.9 \u00c5</text></g><g><path class=\"tr trA\" d=\"M300 226h26\"/><text class=\"fl-s\" x=\"334\" y=\"231\">chain A</text><path class=\"tr trB\" d=\"M410 226h26\"/><text class=\"fl-s\" x=\"444\" y=\"231\">chain B</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 9,
+          "function_name": "main",
+          "code": "text('- Drawn from the coordinates of entry 1A22; the circle marks residue 364 of chain B.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- Drawn from the coordinates of entry 1A22; the circle marks residue 364 of chain B.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 10,
+          "function_name": "main",
+          "code": "text('- A paper may number a residue differently from the file: this one is 364 in the file and Asp164 in the paper.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- A paper may number a residue differently from the file: this one is 364 in the file and Asp164 in the paper.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 11,
+          "function_name": "main",
+          "code": "text('## Why we need it')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "## Why we need it",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 12,
+          "function_name": "main",
+          "code": "text(pdb_uses())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 224\" role=\"img\" aria-label=\"The pipeline uses the structure to identify the residue, to read its contacts and to show the site\"><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-data\" x=\"0\" y=\"76\" width=\"170\" height=\"70\" rx=\"9\"/><text class=\"fl-t\" x=\"13\" y=\"108\">PDB entry</text><text class=\"fl-s\" x=\"13\" y=\"126\">1A22</text></g><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M262 35l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M170 111C216 111 216 35 256 35\"/></g><g class=\"fl-c-rose\"><rect class=\"fl-n fl-n-step\" x=\"262\" y=\"0\" width=\"460\" height=\"70\" rx=\"9\"/><text class=\"fl-t\" x=\"275\" y=\"23\">It names the residue</text><text class=\"fl-s\" x=\"275\" y=\"42\">D364 on chain B is one definite residue, whatever</text><text class=\"fl-s\" x=\"275\" y=\"59\">a paper calls it</text></g><g class=\"fl-c-blue\"><path class=\"fl-tip\" d=\"M262 111l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M170 111H256\"/></g><g class=\"fl-c-blue\"><rect class=\"fl-n fl-n-step\" x=\"262\" y=\"76\" width=\"460\" height=\"70\" rx=\"9\"/><text class=\"fl-t\" x=\"275\" y=\"99\">It shows the contacts</text><text class=\"fl-s\" x=\"275\" y=\"118\">which atoms of the partner chain lie within reach</text><text class=\"fl-s\" x=\"275\" y=\"135\">of the residue</text></g><g class=\"fl-c-coral\"><path class=\"fl-tip\" d=\"M262 187l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M170 111C216 111 216 187 256 187\"/></g><g class=\"fl-c-coral\"><rect class=\"fl-n fl-n-step\" x=\"262\" y=\"152\" width=\"460\" height=\"70\" rx=\"9\"/><text class=\"fl-t\" x=\"275\" y=\"184\">It lets us look</text><text class=\"fl-s\" x=\"275\" y=\"202\">the site is drawn on the structure, next to the label</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "terms_pdb.py",
+          "line_number": 13,
+          "function_name": "main",
+          "code": "text('- The 1,133 records of the table come from 140 PDB entries.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The 1,133 records of the table come from 140 PDB entries.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    }
+  ]
+}

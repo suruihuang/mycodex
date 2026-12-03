@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" /><link rel="icon" href="data:,">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MutMech | Final presentation</title>
+    <script>
+      const page = new URL(location.href);
+      const directory = page.pathname.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
+      page.pathname = directory;
+      const base = document.createElement("base");
+      base.href = new URL(directory, page.origin).href;
+      document.head.append(base);
+      if (!page.searchParams.has("trace")) {
+        page.searchParams.set("trace", "final");
+      }
+      history.replaceState(null, "", page);
+      addEventListener("DOMContentLoaded", () => {
+        for (const link of document.querySelectorAll(".lecture-guide nav a")) {
+          link.classList.toggle("here", new URL(link.href).searchParams.get("trace") === page.searchParams.get("trace"));
+        }
+      });
+    </script>
+    <script type="module" crossorigin src="./assets/viewer-pages.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJlPj8BE.css">
+    <link rel="stylesheet" href="./lecture.css?v=10">
+    <link rel="stylesheet" href="./pipeline.css?v=15">
+    <link rel="stylesheet" href="./final.css?v=26">
+    <script defer src="./lecture.js?v=15"></script>
+  </head>
+  <body>
+    <aside class="lecture-guide" aria-label="How to use these slides">
+      <h1>MutMech: labelling mutation mechanisms with a research harness</h1>
+      <h2>How to use these slides</h2>
+      <p>Select the sun icon to turn on step by step presentation mode, then use <kbd>←</kbd> and <kbd>→</kbd> or the arrow buttons to move one step at a time.</p>
+      <nav aria-label="Slide sets">
+        <a href="?trace=final">The whole talk</a>
+        <a href="?trace=terms_mutation">Terms: mutation, wild type</a>
+        <a href="?trace=terms_mechanism">Terms: mechanism</a>
+        <a href="?trace=terms_pdb">Terms: PDB</a>
+        <a href="?trace=mutmech_final">The pipelines</a>
+        <a href="demo.html">Animated demo</a>
+      </nav>
+    </aside>
+    <div id="root"></div>
+    <dialog id="figure-viewer" aria-labelledby="figure-title">
+      <div class="viewer-toolbar">
+        <strong id="figure-title">Original figure</strong>
+        <button type="button" id="close-figure">Close ×</button>
+      </div>
+      <img id="large-figure" alt="">
+      <a id="original-figure" target="_blank" rel="noopener noreferrer">Open full resolution ↗</a>
+    </dialog>
+  </body>
+</html>

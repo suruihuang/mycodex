@@ -46,15 +46,23 @@ def participants_of(statements):
     return seen
 
 
+def chains(pdb):
+    """The chains of a cached entry with their protein and offset from the numbering map; empty when not cached."""
+    st, code = structure(), (pdb or '').upper()
+    if code not in st.cifs:
+        return []
+    rows = findmut.chain_rows(code)
+    return [{'chain': c.id, 'protein': rows.get(c.id, ('', None))[0], 'pdb_minus_paper': rows.get(c.id, ('', None))[1],
+             'residues': sum(1 for r in c if r.id[0] == ' ')} for c in st.model(code)[0]]
+
+
 def site(pdb, mutation, paper_number=None, statements=None):
     st, code = structure(), (pdb or '').upper()
     if code not in st.cifs:
         return {'error': f'no cached structure for {code or "an empty PDB entry"}; add its mmCIF to a structure_dirs folder in config.toml'}
     model, _, seqs = st.model(code)
     rows = findmut.chain_rows(code)
-    chains = [{'chain': c.id, 'protein': rows.get(c.id, ('', None))[0], 'pdb_minus_paper': rows.get(c.id, ('', None))[1],
-               'residues': sum(1 for r in c if r.id[0] == ' ')} for c in model]
-    out = {'pdb': code, 'mutation': mutation, 'note': NOTE, 'chains': chains, 'site': None, 'neighbours': [], 'named': [],
+    out = {'pdb': code, 'mutation': mutation, 'note': NOTE, 'chains': chains(code), 'site': None, 'neighbours': [], 'named': [],
            'problem': None}
     mu = routing.Structure.mutation(mutation or '')
     if not mu or not mu[3]:

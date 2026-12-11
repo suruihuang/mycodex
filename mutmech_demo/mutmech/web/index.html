@@ -62,34 +62,40 @@
   </section>
 
   <section id="view-paper" class="view" hidden aria-labelledby="h-paper">
-    <h1 id="h-paper" class="view-title">Find mutations in a paper</h1>
+    <h1 id="h-paper" class="view-title">Paper overview</h1>
     <form id="paper-form" class="panel form batch-form" novalidate>
       <div class="row2">
         <label class="field"><span>Paper PDF</span><input id="p-file" type="file" accept="application/pdf,.pdf"></label>
         <label class="field"><span>PDB entry <em>optional, proposed from the paper when empty</em></span><input id="p-pdb" placeholder="from the paper" autocomplete="off"></label>
       </div>
-      <p class="hint">Reads the PDF's text layer for forms such as R64A, Arg64Ala, Arg-64-Ala, "Arg64 to alanine" and single alanine substitutions. The PDB entry is proposed from IDs in the text, the dataset's own citation table and file naming, and the local structure cache, then ranked by how many wild types match. No LLM call, no network. Scanned PDFs need OCR first.</p>
+      <p class="hint">Lists every mutation the paper's text names (R64A, Arg64Ala, Arg-64-Ala, "Arg64 to alanine", single alanine substitutions), checks each against the structure, and labels at once those whose passages name the interaction. The PDB entry is proposed from the text, the dataset's citation table and the local structure cache. This step makes no LLM call and uses no network. Scanned PDFs need OCR first.</p>
       <div class="actions">
-        <button type="submit" class="primary" id="p-find">Find mutations</button>
+        <button type="submit" class="primary" id="p-find">Read the paper</button>
         <p class="form-error" id="paper-error" role="alert"></p>
       </div>
     </form>
     <div id="paper-status" class="batch-status" aria-live="polite"></div>
     <div id="paper-pdb" class="panel pdb-box" hidden></div>
-    <div id="paper-picks" hidden>
-      <div class="table-wrap"><table id="paper-table" class="data">
-        <thead><tr><th><input type="checkbox" id="p-all" aria-label="Select all"></th><th>As written</th><th>PDB mutation</th><th>Chain</th><th>Structure check</th><th>Count</th><th>Pages</th><th>Context</th><th>Result</th><th><span class="sr">Structure</span></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
+    <div id="paper-overview" hidden>
+      <div id="paper-stats" class="stats"></div>
+      <div id="paper-struct"></div>
+      <section class="panel block" aria-labelledby="h-pmap">
+        <h3 id="h-pmap">Where the paper names them</h3>
+        <div id="paper-map" class="pmap"></div>
+      </section>
       <form id="paper-run" class="panel form picks-bar" novalidate>
-        <label class="field"><span>Rule</span><select id="p-rule"></select></label>
+        <p class="hint" id="p-run-hint"></p>
         <label class="check"><input type="checkbox" id="p-dry"> Dry run</label>
         <div class="actions">
-          <button type="submit" class="primary" id="p-analyze">Analyze selected</button>
-          <span class="muted" id="p-count">0 selected</span>
+          <button type="submit" class="primary" id="p-analyze">Run the model</button>
           <p class="form-error" id="paper-run-error" role="alert"></p>
         </div>
       </form>
+      <div class="table-wrap"><table id="paper-table" class="data">
+        <thead><tr><th>In the paper</th><th>On the structure</th><th>Check</th><th>Named on</th><th>The passages name</th><th>Mechanism</th><th>Label from</th><th><span class="sr">Details</span></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="hint">Labels here rest on passages found automatically, not on a quote a curator chose. They are unreviewed.</p>
     </div>
   </section>
 
@@ -128,5 +134,6 @@
   </section>
 </main>
 <script src="/static/app.js"></script>
+<script src="/static/paper.js"></script>
 </body>
 </html>

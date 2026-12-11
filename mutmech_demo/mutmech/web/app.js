@@ -19,6 +19,9 @@ function el(tag, attrs, ...kids) {
   return n;
 }
 
+// replaceChildren that skips empty children, which replaceChildren itself would print as "null"
+function fill(node, ...kids) { node.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); }
+
 async function api(path, body) {
   const res = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   const data = await res.json().catch(() => ({error: `HTTP ${res.status}`}));
@@ -76,7 +79,7 @@ async function loadRules() {
   rules = await api('/api/rules');
   $('#rule-list').replaceChildren(...rules.map((r, i) => el('label', {class: 'rule'},
     el('input', {type: 'radio', name: 'rule', value: r.id, id: `rule-${r.id}`, checked: i === 0}), el('b', {}, r.id), el('small', {}, r.help))));
-  for (const id of ['#b-rule', '#p-rule']) $(id).replaceChildren(...rules.map((r) => el('option', {value: r.id}, `${r.id}: ${r.name}`)));
+  $('#b-rule').replaceChildren(...rules.map((r) => el('option', {value: r.id}, `${r.id}: ${r.name}`)));
 }
 
 // ---------------------------------------------------------------- jobs
@@ -95,7 +98,7 @@ function renderJob(job) {
   const s = job.summary || {};
   const box = $('#job-box');
   box.className = '';
-  box.replaceChildren(
+  fill(box,
     el('div', {class: 'job-line'}, el('span', {class: `state ${job.status}`}, job.status), el('span', {class: 'elapsed'}, `${(job.elapsed || 0).toFixed(1)} s`),
       job.status === 'queued' && job.queue_position ? el('span', {class: 'muted'}, `${job.queue_position} ahead`) : null,
       job.paused_until ? el('span', {class: 'mol-problem'}, `Codex usage limit reached, queue paused until ${job.paused_until}`) : null),
@@ -333,7 +336,7 @@ function draw(view, controls, site, text, color) {
 
 function renderBatch(job) {
   const s = job.summary || {};
-  $('#batch-status').replaceChildren(el('div', {class: 'job-line'}, el('span', {class: `state ${job.status}`}, job.status),
+  fill($('#batch-status'), el('div', {class: 'job-line'}, el('span', {class: `state ${job.status}`}, job.status),
     el('span', {class: 'elapsed'}, `${(job.elapsed || 0).toFixed(1)} s`), el('span', {class: 'muted'}, `${(job.rows || []).length} of ${s.rows_total ?? '?'} rows · ${s.rule}${s.dry_run ? ' · dry run' : ''}`)),
   job.error ? el('p', {class: 'job-detail err'}, job.error) : null);
   const t = $('#batch-table'); t.hidden = false;
@@ -370,146 +373,6 @@ async function loadHistory() {
   }
 }
 
-// ---------------------------------------------------------------- paper: find mutations, pick, analyze
-
-let paper = {pdf_id: null, pdb: '', cands: [], picked: []};
-
-function scClass(s) { return s === 'wild type matches structure' ? 'match' : s === 'mismatch' ? 'mismatch' : 'unchecked'; }
-
-function updateCount() {
-  const n = document.querySelectorAll('#paper-table tbody input.pick:checked').length;
-  $('#p-count').textContent = `${n} selected`;
-  for (const tr of $('#paper-table').tBodies[0].querySelectorAll('tr[data-i]')) tr.classList.toggle('picked', tr.querySelector('input.pick').checked);
-}
-
-function renderCandidates() {
-  const rx = (c) => residueRegex(`${c.wild_type}${c.paper_number}${c.mutant}`, [c.paper_number]);
-  $('#paper-table').tBodies[0].replaceChildren(...paper.cands.map((c, i) => el('tr', {'data-i': i},
-    el('td', {}, el('input', {type: 'checkbox', class: 'pick', 'aria-label': `Select ${c.written}`, onchange: updateCount})),
-    el('td', {class: 'mono', title: c.forms.map((f) => `${f[0]} ×${f[1]}`).join(', ')}, c.written),
-    el('td', {}, el('input', {class: 'cell mut', value: c.pdb_mutation, 'aria-label': `PDB mutation for ${c.written}`})),
-    el('td', {}, el('input', {class: 'cell chain', value: c.chain || '', 'aria-label': `Chain for ${c.written}`})),
-    el('td', {}, el('span', {class: `sc ${scClass(c.structure)}`}, c.structure), c.ambiguous_chain ? el('div', {class: 'muted'}, 'several chains match') : null),
-    el('td', {}, c.count), el('td', {}, c.pages.join(', ')),
-    el('td', {}, el('details', {class: 'ctx'}, el('summary', {}, `${c.contexts.length} sentence${c.contexts.length === 1 ? '' : 's'}`),
-      c.contexts.map((x) => el('p', {}, el('span', {class: 'pg'}, `p${x.page}`), highlight(x.text, rx(c)))))),
-    el('td', {class: 'res-cell'}, ''),
-    el('td', {}, el('button', {type: 'button', class: 'small', 'aria-expanded': 'false', onclick: (e) => toggleStructure(e.currentTarget, i)}, 'Structure')))));
-  $('#paper-picks').hidden = !paper.cands.length;
-  updateCount();
-}
-
-async function toggleStructure(btn, i) {
-  const tr = btn.closest('tr');
-  const next = tr.nextElementSibling;
-  if (next && next.classList.contains('struct-row')) { next.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
-  const c = paper.cands[i], mut = tr.querySelector('input.mut').value.trim(), ch = tr.querySelector('input.chain').value.trim();
-  const td = el('td', {colspan: '10'}, el('p', {class: 'muted'}, 'Loading the structure…'));
-  tr.after(el('tr', {class: 'struct-row'}, td));
-  btn.setAttribute('aria-expanded', 'true');
-  td.replaceChildren(await structurePanel({pdb: paper.pdb, mutation: ch ? `${mut} (chain ${ch})` : mut, paper_number: c.paper_number, result: tr.dataset.result || null}));
-}
-
-function renderPdbBox() {
-  const box = $('#paper-pdb');
-  const cands = paper.pdbCands || [];
-  if (!paper.pdb) {
-    box.replaceChildren(el('p', {class: 'mol-problem'}, 'No PDB entry was found in the paper text, its file name or the local structure cache. Type the entry below and find again.'),
-      pdbTyper());
-    box.hidden = false;
-    return;
-  }
-  const chosen = cands.find((c) => c.pdb === paper.pdb);
-  const sel = el('select', {id: 'p-pdb-pick', 'aria-label': 'PDB entry used'}, cands.map((c) => el('option', {value: c.pdb, selected: c.pdb === paper.pdb},
-    `${c.pdb} · ${c.evidence} · ${c.sources.join(', ')}`)));
-  if (!chosen) sel.prepend(el('option', {value: paper.pdb, selected: true}, `${paper.pdb} · typed`));
-  sel.addEventListener('change', () => refind(sel.value));
-  box.replaceChildren(
-    el('div', {class: 'pdb-line'}, el('label', {class: 'field'}, el('span', {}, `PDB entry ${paper.chosenBy === 'best candidate' ? '(best candidate, chosen automatically)' : `(${paper.chosenBy})`}`), sel), pdbTyper()),
-    chosen ? el('ul', {class: 'legend pdb-chains'}, chosen.chains.map((c) => el('li', {}, el('b', {}, c.chain), ' ', c.protein || el('span', {class: 'muted'}, 'protein not in the numbering map'),
-      c.offset ? el('span', {class: 'muted'}, ` · PDB = paper + ${c.offset} (${c.offset_source})`) : null))) : null,
-    chosen && chosen.note ? el('p', {class: 'hint'}, `Structure cache title ${chosen.note}.`) : null);
-  box.hidden = false;
-}
-
-function pdbTyper() {
-  const inp = el('input', {id: 'p-pdb-type', placeholder: 'e.g. 1A22', 'aria-label': 'Type a PDB entry', autocomplete: 'off', class: 'pdb-type'});
-  return el('div', {class: 'pdb-typer'}, inp, el('button', {type: 'button', onclick: () => inp.value.trim() && refind(inp.value.trim())}, 'Use this entry'));
-}
-
-async function runFind(body, label) {
-  const r = await api('/api/paper/find', body);
-  const job = await poll(r.id, (j) => $('#paper-status').replaceChildren(el('div', {class: 'job-line'},
-    el('span', {class: `state ${j.status}`}, j.status), el('span', {class: 'elapsed'}, `${(j.elapsed || 0).toFixed(1)} s`),
-    j.candidates ? el('span', {class: 'muted'}, `${j.candidates.length} mutations found in ${label}${j.pdb ? `, placed on ${j.pdb}` : ''}`) : null),
-    j.error ? el('p', {class: 'job-detail err'}, j.error) : null));
-  if (job && job.status === 'done') {
-    paper = {pdf_id: r.pdf_id || paper.pdf_id, label, pdb: job.pdb, chosenBy: job.chosen_by, pdbCands: job.pdb_candidates, cands: job.candidates, picked: []};
-    renderPdbBox();
-    renderCandidates();
-  }
-}
-
-async function submitFind(e) {
-  e.preventDefault();
-  const err = $('#paper-error'); err.textContent = '';
-  const f = $('#p-file').files[0];
-  if (!f) { err.textContent = 'Choose a paper PDF.'; return; }
-  $('#p-find').disabled = true;
-  try { await runFind({pdf_name: f.name, pdf_b64: await readFile(f, false), pdb: $('#p-pdb').value.trim()}, f.name); }
-  catch (ex) { err.textContent = ex.message; } finally { $('#p-find').disabled = false; }
-}
-
-async function refind(pdb) {
-  $('#paper-error').textContent = '';
-  try { await runFind({pdf_id: paper.pdf_id, pdb}, paper.label); } catch (ex) { $('#paper-error').textContent = ex.message; }
-}
-
-function renderPicked(job) {
-  const rows = {};
-  for (const tr of $('#paper-table').tBodies[0].querySelectorAll('tr[data-i]')) rows[tr.dataset.i] = tr;
-  paper.picked.forEach((i, n) => {
-    const r = (job.rows || [])[n];
-    const cell = rows[i].querySelector('.res-cell');
-    if (!r) {
-      const st = job.status === 'error' ? 'error' : n === (job.rows || []).length && job.status === 'running' ? 'running' : 'queued';
-      cell.replaceChildren(el('span', {class: `state ${st}`}, st));
-      return;
-    }
-    const labels = r.labels ? r.labels.split(', ') : [];
-    if (r.result_id) rows[i].dataset.result = r.result_id;
-    cell.replaceChildren(labels.length ? chip(labels[0], true) : stateBadge(r.status), ' ',
-      r.result_id ? el('a', {href: '#result', onclick: (ev) => { ev.preventDefault(); openResult(r.result_id); }}, 'Open') : null);
-  });
-}
-
-async function submitPicks(e) {
-  e.preventDefault();
-  const err = $('#paper-run-error'); err.textContent = '';
-  const rows = [...$('#paper-table').tBodies[0].querySelectorAll('tr[data-i]')].filter((tr) => tr.querySelector('input.pick').checked);
-  if (!rows.length) { err.textContent = 'Select at least one mutation.'; return; }
-  paper.picked = rows.map((tr) => +tr.dataset.i);
-  const picks = rows.map((tr) => {
-    const c = paper.cands[+tr.dataset.i], mut = tr.querySelector('input.mut').value.trim(), ch = tr.querySelector('input.chain').value.trim();
-    return {mutation: ch ? `${mut} (chain ${ch})` : mut, paper_number: c.paper_number};
-  });
-  for (const tr of $('#paper-table').tBodies[0].querySelectorAll('tr[data-i]')) tr.querySelector('.res-cell').replaceChildren();
-  $('#p-analyze').disabled = true;
-  try {
-    const r = await api('/api/paper/analyze', {pdf_id: paper.pdf_id, pdb: paper.pdb, picks, rule: $('#p-rule').value, dry_run: $('#p-dry').checked});
-    await poll(r.id, (j) => {
-      renderPicked(j);
-      $('#paper-status').replaceChildren(el('div', {class: 'job-line'}, el('span', {class: `state ${j.status}`}, j.status),
-        el('span', {class: 'elapsed'}, `${(j.elapsed || 0).toFixed(1)} s`), el('span', {class: 'muted'}, `${(j.rows || []).length} of ${picks.length} analysed`),
-        j.paused_until ? el('span', {class: 'mol-problem'}, `Codex usage limit reached, paused until ${j.paused_until}`) : null),
-      j.error ? el('p', {class: 'job-detail err'}, j.error) : null);
-    });
-  } catch (ex) { err.textContent = ex.message; } finally { $('#p-analyze').disabled = false; }
-}
-
-$('#paper-form').addEventListener('submit', submitFind);
-$('#paper-run').addEventListener('submit', submitPicks);
-$('#p-all').addEventListener('change', (e) => { for (const b of document.querySelectorAll('#paper-table input.pick')) b.checked = e.target.checked; updateCount(); });
 $('#analyze-form').addEventListener('submit', submitAnalyze);
 $('#batch-form').addEventListener('submit', submitBatch);
 $('#h-refresh').addEventListener('click', loadHistory);

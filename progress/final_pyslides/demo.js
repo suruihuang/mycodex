@@ -264,6 +264,12 @@
   }
 
   // ---- playing ----------------------------------------------------------------------------------------------
+  // "Slides" goes back to where the talk was left, when this page was opened from it (lecture.js records the place)
+  try {
+    const left = JSON.parse(sessionStorage.getItem('mutmech-slides-return') || 'null');
+    if (left && new URL(left.href).origin === location.origin) document.querySelector('#bar a').href = left.href;
+  } catch { /* opened on its own: the link stays on the start of the talk */ }
+
   const query = new URLSearchParams(location.search);
   let t = Math.min(T, Math.max(0, parseFloat(query.get('t')) || 0));
   let playing = !query.has('t'), idle = 0, last = null;

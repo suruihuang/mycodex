@@ -1,0 +1,158 @@
+diff -ru -x '*Zone.Identifier' .codex/skills/mutation-skills/mutation-shared/rules.md eval/skills_v4/mutation-shared/rules.md
+--- .codex/skills/mutation-skills/mutation-shared/rules.md	2026-10-20 15:29:34.765896299 -0400
++++ eval/skills_v4/mutation-shared/rules.md	2026-10-21 21:45:49.067250868 -0400
+@@ -1,5 +1,7 @@
+ # Mutation mechanism rules
+ 
++Version 4, curator standard (draft, 2026-10-21). Labels follow the curators' convention in the source workbook, and every record gets a mechanism.
++
+ Shared by the quote-mutation-extraction and quote-mutation-review skills. `validate.py` in this folder reads the backticked codes in the first column of the Evidence scope, Mechanism labels, and Evidence basis tables, so add or rename codes only in those tables.
+ 
+ ## Evidence scope
+@@ -14,19 +16,18 @@
+ 
+ ## Mechanism labels
+ 
+-`mechanism_labels` is a list of these codes, primary first. Add a second label only when the evidence supports it on its own. Labels name interactions the substitution changes; an interaction it preserves (for example the alkyl packing an Arg→Leu substitution keeps) belongs in the `mechanism` sentence, not in the labels. Subtypes (salt bridge, π–π stacking) are named in the `mechanism` sentence, not as labels.
++`mechanism_labels` is a list of these codes, primary first, and is never empty. Labels follow the curators' convention: they name the interactions the mutated residue makes in the evidence, including backbone contacts and interactions the substitution may keep (for example the alkyl packing of Arg43, also for R43L). List every interaction type the evidence names for the residue. The `mechanism` sentence says how the substitution is expected to change them. Subtypes (salt bridge, π–π stacking) are named in the `mechanism` sentence, not as labels.
+ 
+ | Label | Covers | Not this label when |
+ | --- | --- | --- |
+-| `electrostatic` | Salt bridges, charge–charge attraction or repulsion, charge-assisted hydrogen bonds between oppositely charged side chains (Arg/Lys with Asp/Glu), long-range electrostatic steering | One partner is neutral: use `hydrogen_bonding` |
+-| `hydrogen_bonding` | Side-chain or backbone hydrogen bonds with at least one neutral partner, water-mediated hydrogen bonds | Both partners are oppositely charged: use `electrostatic` |
+-| `hydrophobic` | Burial or contact of nonpolar side chains, nonpolar packing, cavities left by removing a nonpolar side chain | A larger side chain no longer fits: use `steric` |
++| `electrostatic` | Salt bridges, ionic interactions, charge–charge attraction or repulsion, long-range electrostatic steering, effects the evidence attributes to charged residues as a class | The evidence names only hydrogen bonds, even between charged side chains: use `hydrogen_bonding`, and add `electrostatic` only when a salt bridge or ionic interaction is also named |
++| `hydrogen_bonding` | Any hydrogen bond named for the residue: side chain or backbone, direct or water-mediated, between oppositely charged side chains, or within a named group or network the residue belongs to | The evidence names only a salt bridge or ionic interaction: use `electrostatic` |
++| `hydrophobic` | Van der Waals contacts, burial or contact of nonpolar side chains, nonpolar packing, cavities left by removing a nonpolar side chain | A larger side chain no longer fits: use `steric` |
+ | `aromatic` | π–π stacking, cation–π, and CH–π interactions of aromatic rings | |
+ | `steric` | Clashes from a larger side chain, loss of shape complementarity | |
+ | `conformational` | Backbone flexibility (Pro, Gly), secondary-structure destabilization, loop or domain rearrangement, allosteric effects | |
+ | `covalent_or_metal` | Disulfide bonds, metal coordination | |
+ | `other` | A mechanism not covered above; name it in `mechanism` | |
+-| `not_stated` | Only with `evidence_basis: not_assessable`, and never combined with another label | |
+ 
+ ## Evidence basis
+ 
+@@ -37,8 +38,8 @@
+ | `explicit_reported` | The evidence reports the mechanism as an observation or measurement ("forms a salt bridge with", "the hydrogen bond is lost in the mutant", "these residues form only van der Waals contacts"). Mapping a named interaction to its label (van der Waals contact → `hydrophobic`, salt bridge → `electrostatic`) is still `explicit_reported`. |
+ | `author_proposed` | The authors offer the mechanism as interpretation or with hedging ("may", "likely", "we propose"). |
+ | `structure_inference` | Inferred from inspected coordinates. Only under `structure_assisted`. |
+-| `chemical_inference` | Inferred from residue chemistry when the allowed evidence names the residues or contact but not the interaction type. Example: "Arg64 interacts with Asp164 and Glu44" reports a contact; `electrostatic` is then a chemical inference, not a reported mechanism. |
+-| `not_assessable` | The allowed evidence cannot support any mechanism. Set `mechanism_labels` to `["not_stated"]` and say in `uncertainty` what would resolve it. This is a correct answer, not a failure. |
++| `chemical_inference` | Inferred from residue chemistry when the allowed evidence names the residues or contact but not the interaction type, or attributes an effect to a class of residues. Example: "Arg64 interacts with Asp164 and Glu44" reports a contact; `electrostatic` is then a chemical inference, not a reported mechanism. |
++| `weak_inference` | No interaction is named for this residue: the evidence is an effect only, a curator note, a contact without partner or type, or it concerns another substitution or residue. Give the most likely interaction from the residue's chemistry and the context, and say in `uncertainty` what would confirm it. Use it instead of leaving a record without a mechanism. |
+ 
+ ## Record fields
+ 
+@@ -50,9 +51,9 @@
+ 
+ - `evidence_scope`: the scope code.
+ - `mechanism_labels`: list of label codes.
+-- `mechanism`: one or two sentences on how the substitution changes the interaction or feature, keeping the wild-type interaction distinct from the mutation's effect.
++- `mechanism`: one or two sentences naming the interaction the residue makes and how the substitution is expected to change it, keeping the wild-type interaction distinct from the mutation's effect.
+ - `evidence_basis`: the basis code.
+-- `evidence_spans`: list of exact substrings of `Quote` that the mechanism rests on, copied character for character, OCR errors included. Empty only when `not_assessable`.
++- `evidence_spans`: list of exact substrings of `Quote` that the mechanism rests on, copied character for character, OCR errors included. Empty only with `weak_inference` when the quote holds no text about the residue.
+ - `supporting_evidence`: what connects the evidence to the mechanism. Name residues and partners. For structure or paper evidence, give chain, residue, and observation, or page, section, or figure with the excerpt, labeled by source.
+ - `functional_effect`: the measured effect of this mutation, naming the measurement (association rate, dissociation rate, equilibrium affinity, signaling activity), or "Not established".
+ - `uncertainty`: what remains unresolved and which source would resolve it, or "None".
+@@ -67,9 +68,14 @@
+ - Distinguish the mutation in the crystallized construct from mutations tested in functional experiments. A structural template is not the experimentally determined structure of every mutant.
+ 
+ Mechanisms
+-- The quote often describes the wild-type interaction. The mechanism must say how the substitution changes it.
++- The quote often describes the wild-type interaction. Label that interaction, as the curators do, and say in `mechanism` how the substitution is expected to change it.
++- Every record gets a mechanism. When the evidence is thin, give the most likely label with `weak_inference` and state what would confirm it.
++- Hydrogen bonds: label `hydrogen_bonding` whenever the evidence says the residue forms hydrogen bonds, alone, as one of a named group of residues, or within a named hydrogen-bond network, whether its side chain or backbone takes part.
++- Charged residues as a class: when the evidence attributes an effect to charged residues (for example on-rate changes found only for charged substitutions), label `electrostatic` as `chemical_inference`.
++- Contacts without a type: choose by the residue's chemistry. Nonpolar side chains get `hydrophobic`, aromatic rings get `aromatic` only when stacking or a π interaction is named, polar neutral side chains get `hydrogen_bonding`, and charged side chains get `electrostatic`.
++- Supplied mutation differs from the quote: when the quote describes another substitution at the same residue, label the interaction the quote gives for that residue, flag `mutation_mismatch`, and say so in `uncertainty`.
+ - Keep experimental observations, author-proposed mechanisms, and inferences apart, and record which one applies through `evidence_basis`.
+-- Do not invent residue mappings, contacts, or energetic effects. Report unresolved assignments rather than forcing an answer.
++- Do not invent residue mappings, contacts, or energetic effects. A weak label is allowed; an invented contact or measurement is not.
+ - Keep association rate, dissociation rate, equilibrium affinity, and signaling activity distinct. Do not infer one measurement from another, or individual values from a grouped result.
+ 
+ Structures and numbering
+@@ -78,9 +84,11 @@
+ - Distinguish structures deposited by the paper from structures cited for comparison. A functional mutant need not have its own deposited structure.
+ - Preserve paper numbering. Assign chains and PDB residue numbers only after verifying the mapping, including insertion codes, missing residues, and numbering offsets. Verify offsets per entry; never carry one entry's offset to another.
+ - A numbering map supplied with the task counts as verified for the entries and chains it lists. Use it to match supplied PDB numbering to the paper numbering in the quote, name the mapping in `supporting_evidence` (for example "1A22 chain B: PDB 364 = paper 164"), and do not flag `numbering_mismatch` for residues it resolves. For entries and chains it does not list, the rule above applies.
++- When the supplied mutation and the quote name the same amino acid at the same residue number, treat that residue's mapping as verified by identity and say so in `supporting_evidence`.
++- When numbering cannot be verified, still label from the supplied residue and the quote with `weak_inference`, and flag `numbering_mismatch`.
+ 
+ Supplied data
+ - Never modify supplied fields. Record inconsistencies in `input_flags` and explain them in `uncertainty`.
+ - Flag ambiguous OCR, especially residue identities, accession codes, and measurements. Do not silently correct it; explain any normalization an assignment depends on.
+-- When OCR damage leaves the clause naming the residues and their interaction readable, extract from it normally and add `ocr_suspect`. Use `not_assessable` because of OCR only when the damage falls on the residue identities or the interaction words themselves.
++- When OCR damage leaves the clause naming the residues and their interaction readable, extract from it normally and add `ocr_suspect`. When the damage falls on a residue identity and the supplied mutation resolves it to one reading, use that reading and state it in `uncertainty`. Otherwise label with `weak_inference`.
+ - Cite only sources actually inspected.
+diff -ru -x '*Zone.Identifier' .codex/skills/mutation-skills/mutation-shared/validate.py eval/skills_v4/mutation-shared/validate.py
+--- .codex/skills/mutation-skills/mutation-shared/validate.py	2026-10-20 18:19:56.000000000 -0400
++++ eval/skills_v4/mutation-shared/validate.py	2026-10-21 21:45:49.067419059 -0400
+@@ -133,10 +133,6 @@
+                 p(f"unknown mechanism label '{lab}'")
+         if len(labs) != len(set(labs)):
+             p("repeated mechanism label")
+-        if basis == "not_assessable" and labs != ["not_stated"]:
+-            p("not_assessable requires mechanism_labels == ['not_stated']")
+-        if "not_stated" in labs and basis != "not_assessable":
+-            p("'not_stated' label requires evidence_basis 'not_assessable'")
+         if basis == "structure_inference" and scope != "structure_assisted":
+             p("structure_inference is only allowed under structure_assisted")
+ 
+@@ -150,8 +146,8 @@
+         quote = rec.get(args.quote_col)
+         if not is_str_list(spans):
+             p("evidence_spans must be a list of strings")
+-        elif not spans and basis != "not_assessable":
+-            p("evidence_spans is empty")
++        elif not spans and basis != "weak_inference":
++            p("evidence_spans is empty; only weak_inference may have no spans")
+         elif not isinstance(quote, str):
+             p(f"no '{args.quote_col}' string to check evidence_spans against")
+         else:
+diff -ru -x '*Zone.Identifier' .codex/skills/mutation-skills/quote-mutation-extraction/SKILL.md eval/skills_v4/quote-mutation-extraction/SKILL.md
+--- .codex/skills/mutation-skills/quote-mutation-extraction/SKILL.md	2026-10-20 15:16:49.617361124 -0400
++++ eval/skills_v4/quote-mutation-extraction/SKILL.md	2026-10-21 21:45:49.067524883 -0400
+@@ -27,12 +27,12 @@
+ 1. What substitution is specified, and which protein, chain, and residue does it affect?
+ 2. What interaction or structural feature does the quote describe? Does it concern the mutated residue?
+ 3. How could the substitution change that interaction or feature?
+-4. Which mechanism label and evidence basis does the evidence in scope support? Keep the mutation's effect distinct from the wild-type interaction.
++4. Which interactions does the mutated residue make in the evidence, and which evidence basis supports them? Label those interactions, and describe the mutation's expected effect on them in the mechanism sentence.
+ 5. Which exact quote text does it rest on?
+ 6. Does the evidence establish an effect on binding or activity, and for which measurement? If not, "Not established".
+ 7. Are there inconsistencies or missing information in the supplied fields? Record them in `input_flags` rather than correcting the fields.
+ 
+-Batch runs are unattended: do not stop to ask for sources. When the evidence in scope is insufficient, use `not_assessable` or "Unverified", and say in `uncertainty` which source would resolve it.
++Batch runs are unattended: do not stop to ask for sources. Every record needs a mechanism label. When the evidence in scope is thin, give the most likely mechanism with `weak_inference`, and say in `uncertainty` which source would confirm it.
+ 
+ ## Output and validation
+ 
+diff -ru -x '*Zone.Identifier' .codex/skills/mutation-skills/quote-mutation-review/SKILL.md eval/skills_v4/quote-mutation-review/SKILL.md
+--- .codex/skills/mutation-skills/quote-mutation-review/SKILL.md	2026-10-20 15:29:34.766058243 -0400
++++ eval/skills_v4/quote-mutation-review/SKILL.md	2026-10-21 21:45:49.067721254 -0400
+@@ -21,9 +21,9 @@
+ 
+ Review every record in the batch, not only doubtful ones.
+ 
+-1. Does the mechanism explain the specified substitution, or only describe the wild-type interaction?
++1. Do the labels name the interactions the mutated residue makes in the evidence, and does the mechanism sentence say how the substitution changes them?
+ 2. Are the labels correct and at the right level of the taxonomy?
+-3. Is the evidence basis right? An inference labeled `explicit_reported`, or a reported mechanism labeled `not_assessable`, is an error.
++3. Is the evidence basis right? An inference labeled `explicit_reported`, or a named interaction labeled `weak_inference`, is an error. Every record must have a mechanism label.
+ 4. Is every material claim supported by the evidence in scope and appropriately qualified? Do the evidence spans support the mechanism?
+ 5. Are residue mapping, wild-type contacts, and mutation effects kept apart correctly?
+ 6. Is the functional effect specific to this mutation, with measurements kept distinct and group results not divided among component mutations?
+@@ -44,9 +44,9 @@
+ 
+ - `wrong_label`: the label does not match the evidence.
+ - `wrong_taxonomy_level`: right family, wrong level, for example a salt bridge labeled `hydrogen_bonding`.
+-- `wt_not_mutation`: describes the wild-type interaction without the substitution's effect, or labels an interaction the substitution preserves.
++- `wt_not_mutation`: describes the wild-type interaction without saying how the substitution changes it.
+ - `wrong_basis`: evidence basis misclassified.
+-- `missed_inference`: `not_assessable` where residue chemistry in scope supports a mechanism.
++- `missed_inference`: an interaction the evidence names or clearly implies for the residue is missing from the labels, or the basis is weaker than the evidence supports.
+ - `over_inference`: a mechanism the evidence in scope does not support.
+ - `unsupported_claim`: a contact, mapping, energetic, or functional claim without support.
+ - `residue_mapping`: wrong protein, chain, residue, or numbering, or the quote concerns a different residue.

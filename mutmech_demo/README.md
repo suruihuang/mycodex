@@ -1,7 +1,7 @@
 # MutMech
 
 Labels the molecular mechanism by which a mutation in a protein complex changes binding, from a literature
-quote or a paper PDF, and explains the label. A command-line demo: there is no graphical interface.
+quote or a paper PDF, and explains the label. A command-line tool with a local web GUI.
 
 ## Setup
 
@@ -65,10 +65,13 @@ Rules (`--rule`):
   as a prefix that names a known entry (the dataset's own table and naming); and cached structures whose mmCIF
   title and entity names the paper's first page largely covers. Candidates are ranked by how many of the paper's
   wild types match the structure (numbering-map offsets, plus a per-chain offset inferred when one clearly fits),
-  then by number of sources. The best is used; `--list-mutations` prints the list first. No RCSB search: this
-  repository makes no network fetches.
-- In the GUI this is the Paper view: upload, the PDB entry is proposed and can be switched from a list or typed,
-  pick rows (PDB mutation and chain are editable), choose a rule.
+  then by number of sources. The best is used, unless it is a cached entry that matches none of the wild types,
+  which is the wrong structure; `--list-mutations` prints the list first. No RCSB search: this repository makes
+  no network fetches.
+- Passages leave out table and list sentences: a sentence naming more than 15 different residues is evidence
+  about none of them, and one mechanism word in it would count as stated for every residue it lists
+  (`pdftext.is_list`). A mutation the paper names only in such sentences has no passage and gets no label.
+- In the GUI this is the Paper view, described below.
 - When a Codex call reports its usage limit, the GUI shows "Codex usage limit reached, retry after <time>" on that
   row or result and pauses its queue until then; a paused batch runs the row again. The command line stops the
   batch at that row.
@@ -89,6 +92,19 @@ Rules (`--rule`):
   classes and structure contacts; statements with their classes; or the v4 evidence basis and uncertainty), the
   quote or PDF passages with the residue highlighted, provenance (model, sandbox, network, tokens, hashes, run
   folder), and the prompt for a dry run. `/?result=<run folder below runs/analyze>` opens one result directly.
+- Paper: the whole paper at once (`mutmech/paperview.py`, no LLM call). Upload a PDF; the PDB entry is proposed
+  and can be switched from a list or typed. Every mutation the text names is listed with our own check
+  (verified: the wild type sits at that position of the structure; likely: no structure, but written out as a
+  substitution or in a sentence with a mutation word; doubtful: the structure has another residue there, or a
+  lone one-letter form that may be a label such as a cell line), the pages that name it, what its passages name
+  and, where routing needs no LLM call, its mechanism labels at once; these are the labels `analyze --rule
+  routing` returns. One structure shows every verified site coloured by primary mechanism, and a page strip
+  shows where the paper names each mutation; both link to the table. "Run the model" sends only the mutations
+  whose passages do not settle the mechanism, one Codex call each, leaving doubtful candidates out, and fills
+  the table, the strip and the structure as rows finish. Details opens a mutation's check, passages and site.
+  `/?paper=<file under runs/uploads>&pdb=<entry>#paper` reopens a paper. The labels rest on passages found
+  automatically, not on a quote a curator chose, so they are unreviewed. To correct a placement by hand, use
+  Analyze with the mutation in PDB numbering.
 - Batch: upload a CSV in the `--batch` format; the table fills row by row and links each row to its result.
   `pdf` cells are paths on this machine.
 - History: every `runs/analyze/**/result.json`, newest first; click a row to open it.
@@ -153,3 +169,7 @@ Changed on 2026-11-13: the last machine paths in the prompts, the source workboo
 became `{{WORKBOOK_DIR}}` and `{{V4}}`, filled from `curator_workbook` and `skills_v4` in the config. With the
 original config the filled baseline, v4 and statement-rules prompts are byte-identical to before; the v3 prompts now
 name the configured v4 folder instead of `eval/skills_v4`.
+Changed on 2026-11-19: the GUI's Paper view became an overview of the whole paper (`paperview.py`, `web/paper.js`).
+Two rules changed with it for every PDF input, not for quotes or the benchmark: passages now skip table and list
+sentences, and a cached PDB entry matching none of the paper's wild types is no longer chosen automatically.
+`reproduce` passes unchanged.

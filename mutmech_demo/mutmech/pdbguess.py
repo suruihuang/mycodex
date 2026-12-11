@@ -146,11 +146,13 @@ def propose(pdf, texts, keys):
 
 
 def paper(pdf, pdb=''):
-    """The paper's PDB candidates and its mutations placed on the given entry, or on the best candidate."""
+    """The paper's PDB candidates and its mutations placed on the given entry, or on the best candidate. A cached
+    entry that matches none of the paper's wild types is the wrong structure and is never chosen automatically."""
     texts = findmut.read(pdf)
     keys = list(findmut.grouped(texts))
     cands = propose(pdf, texts, keys)
-    chosen, how = (pdb.strip().upper(), 'given') if pdb and pdb.strip() else ((cands[0]['pdb'], 'best candidate') if cands else ('', 'none found'))
+    fits = [c for c in cands if c['matched'] != 0]
+    chosen, how = (pdb.strip().upper(), 'given') if pdb and pdb.strip() else ((fits[0]['pdb'], 'best candidate') if fits else ('', 'none found'))
     offs = next((c['offsets'] for c in cands if c['pdb'] == chosen), {})
     return {'pdb': chosen, 'chosen_by': how, 'pdb_candidates': cands, 'mutations': findmut.find(pdf, chosen, texts, offs)}
 

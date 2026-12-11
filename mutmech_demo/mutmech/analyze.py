@@ -41,8 +41,10 @@ def offsets(pdb, chain):
     return sorted(set(out))
 
 
-def build_quote(pdf, wt, num, mut, chain, pdb, paper_numbers):
-    texts = pdftext.pages(pdf)
+def build_quote(pdf, wt, num, mut, chain, pdb, paper_numbers, texts=None):
+    """The passages of the PDF that name the residue, joined as the quote a rule is given. texts: the PDF's page
+    texts when the caller has read them already."""
+    texts = texts or pdftext.pages(pdf)
     if sum(len(t.strip()) for t in texts) < 200:
         raise SystemExit(f'{pdf}: no text layer found; run OCR on it first')
     numbers = paper_numbers or sorted({num} | {num - o for o in offsets(pdb, chain)})
@@ -54,14 +56,21 @@ def build_quote(pdf, wt, num, mut, chain, pdb, paper_numbers):
     return quote, passages, numbers
 
 
-def route(row, run, csv_path, dry_run):
-    """Routing v0 as assembled for the first-500 benchmark ('routing no-cue by LLM'): one LLM call at most."""
+def decide(row):
+    """The part of routing v0 that needs no LLM call: the route, the keyword classes, the structure contacts and
+    whether the single agent has to be asked. Returns those result fields and the contact set for routing.assemble."""
     q = row['Quote']
     r, k = routing.route_of(q), routing.keyword_classes(q)
     s = structview.structure().contacts(row) if r in 'BCD' else None
     need_llm = r in 'CD' or (r == 'B' and len([c for c in k if s and c in s]) != 1)
-    res = {'route': r, 'keyword_classes': k, 'structure_contacts': sorted(s) if s is not None else None,
-           'llm_needed': need_llm}
+    return {'route': r, 'keyword_classes': k, 'structure_contacts': sorted(s) if s is not None else None,
+            'llm_needed': need_llm}, s
+
+
+def route(row, run, csv_path, dry_run):
+    """Routing v0 as assembled for the first-500 benchmark ('routing no-cue by LLM'): one LLM call at most."""
+    res, s = decide(row)
+    need_llm = res['llm_needed']
     llm = None
     if need_llm:
         call = rulecall.run('baseline', run, csv_path, dry_run)

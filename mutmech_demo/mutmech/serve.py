@@ -9,11 +9,13 @@ calls never run in parallel. Uploaded PDFs and batch CSVs are saved under runs/u
 API (JSON): GET /api/rules, POST /api/analyze, POST /api/batch, POST /api/paper/find, POST /api/paper/analyze,
 GET /api/jobs/<id>, GET /api/history, GET /api/result?id=<result id>, GET /api/structure?pdb=<entry>[&format=pdb],
 GET /api/site?pdb=&mutation=[&paper_number=][&result=<result id>]. A result id is the run folder's path below
-runs/analyze. Finding the mutations in a paper makes no LLM call and runs on its own thread, outside the queue.
+runs/analyze. Finding the mutations in a paper makes no LLM call and runs on its own thread, outside the queue; its
+job carries the paper overview of paperview.py: each mutation with its check, passages, route and, where no LLM
+call is needed, its labels.
 """
 import argparse, base64, binascii, csv, datetime, glob, http.server, io, itertools, json, os, queue, re, threading, time, urllib.parse
 
-from . import analyze, config, pdbguess, structview
+from . import analyze, config, paperview, structview
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 ANALYZE = os.path.join(config.RUNS, 'analyze')
@@ -52,9 +54,10 @@ def run(job):
         job.update(status='running', started=time.time())
     try:
         if job['kind'] == 'find':
-            p = pdbguess.paper(job['args']['pdf'], job['args']['pdb'])
+            p = paperview.overview(job['args']['pdf'], job['args']['pdb'])
             with LOCK:
-                job.update(candidates=p['mutations'], pdb=p['pdb'], chosen_by=p['chosen_by'], pdb_candidates=p['pdb_candidates'])
+                job.update(candidates=p['mutations'], pdb=p['pdb'], chosen_by=p['chosen_by'], pdb_candidates=p['pdb_candidates'],
+                           pages=p['pages'], chains=p['chains'])
         elif job['kind'] == 'analyze':
             r = analyze.analyze(**job['args'])
             with LOCK:

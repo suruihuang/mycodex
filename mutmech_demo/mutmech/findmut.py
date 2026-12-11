@@ -164,7 +164,7 @@ def find(pdf, pdb='', texts=None, offsets=None):
                 ctx.append({'page': h['page'], 'text': h['text']})
         cand = {'written': f'{wt}{n}{mut}', 'wild_type': wt, 'paper_number': n, 'mutant': mut, 'count': len(hs),
                 'pages': sorted({h['page'] for h in hs}), 'forms': collections.Counter(h['written'] for h in hs).most_common(3),
-                'contexts': ctx[:3]}
+                'kinds': sorted({h['form'] for h in hs}), 'contexts': ctx[:3]}
         cand.update(placer.place(wt, n, mut, [c['text'] for c in ctx]))
         cand['mutation'] = f"{cand['pdb_mutation']} (chain {cand['chain']})" if cand['chain'] else cand['pdb_mutation']
         out.append(cand)

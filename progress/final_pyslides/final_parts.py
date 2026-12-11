@@ -43,7 +43,7 @@ def part_banner(current):
 PARTS = [('0', 'Background', '', 'brand'),
          ('1', 'Agent Harness', '', 'brand'),
          ('2', 'Experiment and Findings', '', 'brand'),
-         ('3', 'More Data', '', 'brand'),
+         ('3', 'Scaling Up: Automated Data Collection', '', 'brand'),
          ('4', 'Demo and Limitations', '', 'brand')]   # every part takes the one structural colour; colour inside the figures carries meaning
 
 
@@ -60,21 +60,21 @@ def question(sentence):
     return f'<div class="fx-q">{_esc(sentence)}</div>'
 
 
-TERMS = {'Mutation': ('one amino acid of a protein is replaced by another.', 'D364A: Asp at position 364 becomes Ala', 'rose'),
-         'PDB': ('the public archive of solved 3-D protein structures.', 'Entry 1A22: a hormone bound to its receptor', 'blue'),
-         'Mechanism': ('why the mutation changes binding: the interaction it removes or alters.', 'Here: electrostatic', 'indigo')}
+TERMS = {'Mutation': ('Mutation', 'A change in the amino acid sequence of a protein.', 'rose'),
+         'PDB': ('PDB (Protein Data Bank)', 'A public database of experimentally determined 3D biomolecular structures.', 'blue'),
+         'Mechanism': ('Mechanism', 'The underlying molecular interaction or structural change that explains how a mutation affects protein binding.', 'indigo')}
 
 
 def term(name):
-    """One term as a line of its own: the name, one sentence, and the running example under it."""
-    what, example, color = TERMS[name]
-    return f'<div class="fx-term fl-c-{color}"><strong>{_esc(name)}</strong>: {_esc(what)}<em>{_esc(example)}</em></div>'
+    """One term as a line of its own: its name in full and one sentence."""
+    shown, what, color = TERMS[name]
+    return f'<div class="fx-term fl-c-{color}"><strong>{_esc(shown)}:</strong> {_esc(what)}</div>'
 
 
 def mechanism_labels():
-    """The eight mechanism labels in a row, each with its small drawing, and a line saying they are not explained here."""
+    """The eight mechanism labels in a row, each with its small drawing."""
     from terms_parts import label_gallery
-    return f'<div class="fx-labels"><p><b>The eight mechanism labels we use.</b> We do not go through them one by one in this talk.</p>{label_gallery()}</div>'
+    return f'<div class="fx-labels">{label_gallery()}</div>'
 
 
 def terms_figure():
@@ -94,9 +94,9 @@ def terms_figure():
 
 
 def title_block(title):
-    """The bar that stays at the top of the talk: its title and the four parts in a row. lecture.js writes the part and
-    the section on show to the page (data-part, --fx-here) and final.css marks them here."""
-    road = '<i></i>'.join(f'<span class="fl-c-{c}">{_esc(t)}</span>' for _, t, _, c in PARTS)
+    """The bar that stays at the top of the talk: its title and the parts in a row, each by its title up to a colon.
+    lecture.js writes the part and the section on show to the page (data-part, --fx-here) and final.css marks them here."""
+    road = '<i></i>'.join(f'<span class="fl-c-{c}">{_esc(t.split(":")[0])}</span>' for _, t, _, c in PARTS)
     return f'<div class="fx-top"><strong>{_esc(title)}</strong><nav>{road}</nav><em></em></div>'
 
 
@@ -145,23 +145,128 @@ def keyword_example(found=True):
     return f'<div class="fx-kw"><div>{row}</div></div>'
 
 
+def _story_scene(falls):
+    """The Snow White example as a small looping drawing, on a 230 x 110 grid: an apple that gets bitten and a figure
+    beside it. falls: the figure drops to the floor and a question mark appears, for the sentence that does not say
+    why; otherwise the apple fumes, for the sentence that says it was poisoned. final.css runs the loop, holds it
+    while the line is not yet shown, and leaves the last frame for readers who ask for reduced motion."""
+    extra = ('<text class="sw-ask" x="58" y="30">?</text>' if falls else
+             ''.join(f'<circle class="sw-fume" style="animation-delay:{delay}s" cx="{x}" cy="38" r="{r}"/>' for x, r, delay in ((46, 2.6, 0), (58, 3.2, .7), (69, 2.4, 1.4))))
+    return (f'<g class="sw-scene{" sw-falls" if falls else ""}"><path class="sw-floor" d="M14 96H218"/>'
+            '<path class="sw-body" d="M58 54c-9-7-24-3-24 13 0 15 11 28 18 28 3 0 4-2 6-2s3 2 6 2c7 0 18-13 18-28 0-16-15-20-24-13z"/>'
+            '<path class="sw-stem" d="M58 54c0-6 2-10 6-13"/><path class="sw-leaf" d="M64 43c5-5 12-5 15-1-5 4-11 5-15 1z"/>'
+            '<g class="sw-bite"><circle cx="83" cy="63" r="7.5"/><circle cx="81" cy="74" r="6.5"/></g>'
+            f'{extra}<g class="sw-girl"><path class="sw-dress" d="M150 50l-14 30h28z"/><circle class="sw-head" cx="150" cy="40" r="9"/><path d="M144 80l-3 15M156 80l3 15M141 62l-8 8M159 62l8 8"/></g></g>')
+
+
+def keyword_story():
+    """Keyword matching on a sentence from a story: the answer is in the words. The words that answer are marked as
+    the drawing beside them plays."""
+    return ('<div class="fx-box fx-story"><div><p>Example: Did Snow White eat the poisoned apple?</p><q>“Snow White <mark>ate the poisoned apple</mark>.”</q>'
+            '<div class="fx-story-r"><span>Keyword matching</span><i>→</i><b>Yes</b></div><p>The answer is explicitly stated and can be directly extracted.</p></div>'
+            f'<svg class="sw-svg" viewBox="0 0 230 110" role="img" aria-label="A drawing that loops: a bite appears in a fuming apple, with a figure standing beside it">{_story_scene(falls=False)}</svg></div>')
+
+
 def keyword_rule():
-    """The keyword rule itself: the words it looks for in a quote and the label each gives."""
-    rules = [('salt bridge · electrostatic · ionic pair', 'electrostatic'), ('hydrogen bond · H-bond', 'hydrogen bonding'),
-             ('van der Waals · hydrophobic', 'hydrophobic'), ('stacking · cation-π · aromatic', 'aromatic'),
-             ('steric · clash', 'steric'), ('disulfide · metal', 'covalent or metal')]
-    rows = ''.join(f'<div><span>{_esc(words)}</span><i></i><em class="fl-c-teal">{_esc(label)}</em></div>' for words, label in rules)
-    return f'<div class="fx-kw fx-kwrule"><p>Keyword found in the quote <b>→</b> label. No keyword: no answer.</p>{rows}</div>'
+    """The keyword rule itself: the words it looks for in a quote and the label each gives, then one quote from the
+    dataset put through it."""
+    rules = [('salt bridge · electrostatic · ionic pair', 'Electrostatic'), ('hydrogen bond · H-bond', 'Hydrogen bonding'),
+             ('van der Waals · hydrophobic', 'Hydrophobic'), ('stacking · cation-π · aromatic', 'Aromatic'),
+             ('steric · clash', 'Steric'), ('disulfide · metal', 'Covalent or metal')]
+    rows = ''.join(f'<div class="fx-rule-r"><span>{_esc(words)}</span><i>→</i><em>{_esc(label)}</em></div>' for words, label in rules)
+    example = ('<div class="fx-rule-ex"><q>“Arg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 …”</q>'
+               '<div><i>→</i><b>Hydrogen bonding</b></div></div>')
+    return f'<div class="fx-box fx-rule">{rows}{example}</div>'
+
+
+def _stats(stats):
+    """Figures in a row: (what it is, the figure, a line under it or '')."""
+    return '<div class="fx-stats">' + ''.join(f'<div><span>{_esc(a)}</span><b>{_esc(b)}</b>{f"<em>{_esc(c)}</em>" if c else ""}</div>' for a, b, c in stats) + '</div>'
+
+
+def keyword_stats():
+    """What the keyword rule scores on the 500 records: overall, where one interaction is named, and where it has no answer."""
+    return _stats([('Overall accuracy', '63.6%', '318 / 500 correct'), ('One interaction named', '82%', 'Accuracy'), ('No keyword found', '94', 'Records without an answer')])
+
+
+def agent_story():
+    """The story sentence that does not state the answer, and what each of the two methods does with it. Above the
+    sentence the drawing plays what it says: a bite, a fall, and no word on why."""
+    h, cy = 240, 134
+    b = _panel(0, 340, h, 'Input') + _panel(374, 280, h, 'Method', 'hf-mid') + _panel(718, 332, h, 'Result') + _go(343, cy)
+    b += f'<g transform="translate(55 34)">{_story_scene(falls=True)}</g>'
+    b += _box(10, 152, 320, 66, 'Story sentence', ['“She took one bite and fell to the floor.”'], 'gold')
+    for y, (method, result, c1, c2) in zip((cy - 62, cy + 10), [('Keyword matching', 'No answer', 'gold', 'slate'), ('LLM agent', 'Interpret the context', 'magenta', 'magenta')]):
+        b += _box(384, y, 260, 52, method, [], c1, 'step') + _link(644, y + 26, 728, y + 26, c1) + _box(728, y, 312, 52, result, [], c2)
+    return _figure(1050, h, b, 'The story sentence, she took one bite and fell to the floor, with a drawing of a bitten apple and a figure falling beside it, read by two methods: '
+                   'keyword matching gives no answer, the LLM agent interprets the context')
+
+
+def agent_quote():
+    """The same situation in the dataset: a quote that names no interaction, and what each reader does with it."""
+    return ('<div class="fx-box fx-pair"><q>“… hGH Arg64 interacts with Asp164 and Glu44 of the receptor.”</q>'
+            '<div class="fx-pair-r"><span>Keyword rule</span><i>→</i><span>No answer</span></div>'
+            '<div class="fx-pair-r"><span>LLM agent</span><i>→</i><span>Analyze the evidence</span></div></div>')
+
+
+def _meter(n, total, hot, said):
+    """The bar, share and count of one result row: n of total on a track that ends at 100%."""
+    pct = 100 * n / total
+    return (f'<div class="fx-res-t" title="{_esc(said)}: {n} of {total}, {pct:.1f}%"><u class="{"hot" if hot else ""}" style="width:{pct:.1f}%"></u></div>'
+            f'<b>{pct:.1f}%</b><span>{n} / {total}</span>')
+
+
+def _rows(rows, total):
+    """Result rows of one bar each: (name, number, highlighted), all out of total."""
+    return ''.join(f'<div class="fx-res-r"><strong>{_esc(name)}</strong>{_meter(n, total, hot, name)}</div>' for name, n, hot in rows)
+
+
+def _result(title, rows, tiles, tag='Result', key=''):
+    """A result card in the look of the figure panels: a tag and a title, the bars on a white plot, and the headline
+    figures under it. tiles: (label, figure, line under it or '', kind); kind hot or dim puts the swatch of that bar
+    colour before the label, up marks a gain. Figures stay in the text colour; only bars and swatches carry colour."""
+    out = ''
+    for label, figure, line, kind in tiles:
+        swatch = f'<i class="sw {kind}"></i>' if kind in ('hot', 'dim') else ''
+        out += f'<div><span>{swatch}{_esc(label)}</span><b class="{"up" if kind == "up" else ""}">{_esc(figure)}</b>{f"<em>{_esc(line)}</em>" if line else ""}</div>'
+    return (f'<div class="fx-res"><div class="fx-res-h"><em>{tag.upper()}</em><strong>{_esc(title)}</strong>{key}</div>'
+            f'<div class="fx-res-plot">{rows}</div><div class="fx-res-k">{out}</div></div>')
+
+
+def baseline_bars():
+    """The two baselines on the 500 records: share of records with the right label, and the gain of the second."""
+    keyword, agent, total = 318, 359, 500
+    return _result('Baseline accuracy comparison', _rows([('Keyword rule', keyword, False), ('Single agent', agent, True)], total),
+                   [('Overall improvement', f'{100 * (agent - keyword) / total:+.1f} pp', '', 'up'), ('Additional correct records', f'{agent - keyword:+d}', '', '')])
+
+
+def structure_bars():
+    """The structure check against the single agent on the 83 records whose quote names several interactions."""
+    checked, alone, total = 73, 66, 83
+    return _result('Accuracy on quotes containing multiple interactions', _rows([('Agent with structure check', checked, True), ('Single agent alone', alone, False)], total),
+                   [('Accuracy improvement', f'{100 * (checked - alone) / total:+.1f} pp', '', 'up'), ('Additional correct records', f'{checked - alone:+d}', '', '')])
+
+
+def consistency_stats():
+    """How far two separate runs of the single agent agree on the records both of them labelled."""
+    return _stats([('Overlapping records', '99', ''), ('Matching labels', '95', ''), ('Inter-run agreement', '96.0%', '')])
+
+
+def subhead(title):
+    """A heading inside a section, for a second topic under the same number."""
+    return f'<div class="fx-sub">{_esc(title)}</div>'
 
 
 def structure_flow():
-    """What the structure check does with a quote that names several interactions."""
-    body = _box(0, 30, 310, 76, 'The quote names several interactions', ['for example, hydrogen bonds and', 'a salt bridge'], 'gold')
-    body += _box(366, 30, 330, 76, 'Check the PDB structure', ['Which of these interactions does', 'the mutated residue actually form?'], 'blue', 'step')
-    body += _box(770, 0, 280, 62, 'Only one is found', ['use it as the label'], 'blue')
-    body += _box(770, 76, 280, 62, 'None or several are found', ['the agent decides'], 'magenta')
-    body += _link(310, 68, 366, 68, 'gold') + _link(696, 68, 770, 31, 'blue') + _link(696, 68, 770, 107, 'magenta')
-    return _figure(1050, 142, body, 'When a quote names several interactions, the structure check looks up which of them the mutated residue actually forms in the PDB structure: if only one is found it becomes the label, otherwise the agent decides')
+    """What the structure check does with a quote that names several interactions: the input, the check, the two outcomes."""
+    h, cy = 204, 115
+    b = _panel(0, 330, h, 'Input') + _panel(364, 290, h, 'Structure check', 'hf-mid') + _panel(718, 332, h, 'Outcome') + _go(333, cy)
+    b += _box(10, cy - 38, 310, 76, 'Quote with multiple interactions', ['For example, hydrogen bonds', 'and a salt bridge.'], 'gold')
+    b += _box(374, cy - 38, 270, 76, 'Check the PDB structure', ['Which of these interactions does', 'the mutated residue form?'], 'blue', 'step')
+    b += _link(644, cy, 728, 77, 'blue') + _box(728, 46, 312, 62, 'One interaction confirmed', ['Use its mechanism label.'], 'blue')
+    b += _link(644, cy, 728, 153, 'magenta') + _box(728, 122, 312, 62, 'None or multiple confirmed', ['Pass the case to the agent.'], 'magenta')
+    return _figure(1050, h, b, 'A quote with multiple interactions goes to the structure check, which asks which of them the mutated residue forms in the PDB structure: '
+                   'if one interaction is confirmed its mechanism label is used, if none or multiple are confirmed the case passes to the agent')
 
 
 def retrieval_flow():
@@ -183,6 +288,47 @@ def retrieval_flow():
         body += _down(x + 150, h, x + 150, h + 34, color) + _box(x, h + 34, w, out_h, out, quote, out_color)
     return _figure(1050, h + 34 + 88, body, 'The preprocessing pipeline: find papers on open-access sources, which gives papers; screen papers with rules and AI, which gives mutation candidates; '
                    'extract results, which gives the extracted text, a quote such as: hGH Arg64 interacts with Asp164 and Glu44 of the receptor')
+
+
+def demo_flow():
+    """The demo on a whole paper, in the three panels of the harness figure: the paper and the structures, the three
+    steps run on them, and what comes out for each record."""
+    h, cy = 310, 167
+    b = _panel(0, 246, h, 'Input') + _panel(280, 510, h, 'Processing', 'hf-mid') + _panel(824, 226, h, 'Output for each record') + _go(249, cy) + _go(793, cy)
+    for y, node in zip((cy - 76, cy + 12), [('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'Locally cached', 'complex', 'blue')]):
+        b += _row(10, y, 226, 64, *node)
+    steps = [('Mutation extraction', 'Identify mutations and relevant quotes', 'teal'), ('Structure matching', 'Identify the PDB entry and validate the mutation site', 'blue'),
+             ('Mechanism identification', 'Apply the evidence-based routing strategy', 'indigo')]
+    for k, (y, (title, line, color)) in enumerate(zip((50, 136, 222), steps), 1):
+        b += _numbered(k, 296, y, 478, 62, title, [line], color) + (_down(535, y + 62, 535, y + 86, color) if k < len(steps) else '')
+    for y, node in zip((54, 137, 220), [('Mechanism label', 'electrostatic', 'charge', 'indigo'), ('Explanation', 'why this label', 'explain', 'coral'), ('Structure view', 'the site in 3-D', 'site', 'blue')]):
+        b += _row(834, y, 206, 60, *node)
+    return _figure(1050, h, b, 'The demo in three panels. Input: the paper PDF, Clackson et al. 1998, and the PDB structures, cached locally. Processing: mutation extraction, which identifies '
+                   'the mutations and the relevant quotes; structure matching, which identifies the PDB entry and validates the mutation site; and mechanism identification, which applies '
+                   'the evidence-based routing strategy. Output for each record: the mechanism label, the explanation and the structure view')
+
+
+def pipelines_flow():
+    """How the two pipelines are meant to join: the first collects records from the literature, the second labels
+    them, and both use one record format; the link between them is planned, not built."""
+    h, cy = 290, 170
+    b = (_panel(0, 130, h, 'Source') + _panel(162, 220, h, 'Pipeline 1', 'hf-mid') + _panel(414, 146, h, 'Shared format') + _panel(636, 220, h, 'Pipeline 2', 'hf-mid')
+         + _panel(888, 162, h, 'Output') + _go(133, cy) + _go(385, cy) + _go(859, cy))
+    b += '<text class="fl-t" x="174" y="56">Data acquisition</text><text class="fl-t" x="648" y="56">Mechanism identification</text>'
+    b += _titled(8, cy - 33, 114, 66, ['Biomedical', 'literature'], 'slate')
+    b += _numbered(1, 174, 70, 196, 46, 'Paper retrieval', [], 'teal') + _down(272, 116, 272, 140, 'teal')
+    b += _numbered(2, 174, 140, 196, 46, 'Screening', [], 'indigo') + _down(272, 186, 272, 210, 'indigo')
+    b += _titled(174, 210, 196, 60, ['Information', 'extraction'], 'coral', 'step') + '<g class="fl-c-coral"><circle class="fl-num" cx="174" cy="210" r="10"/><text class="fl-numt" x="174" y="214">3</text></g>'
+    for y, (name, color) in zip((87, 147, 207), [('Mutation', 'rose'), ('PDB entry', 'blue'), ('Quote', 'gold')]):
+        b += _box(424, y, 126, 46, name, [], color)
+    b += (f'<g class="fl-c-slate"><path class="fl-link hf-planned" d="M568 {cy}H620"/><path class="fl-tip" d="M630 {cy}l-8 -4.5v9z"/>'
+          f'<text class="hf-plan" x="598" y="{cy - 25}">Planned</text><text class="hf-plan" x="598" y="{cy - 10}">integration</text></g>')
+    b += _box(648, 76, 196, 46, 'Keyword extraction', [], 'gold', 'step') + _titled(648, 140, 196, 60, ['Structural', 'verification'], 'blue', 'step') + _box(648, 218, 196, 46, 'Agent analysis', [], 'magenta', 'step')
+    for y, (name, color) in zip((87, 147, 207), [('Mechanism', 'indigo'), ('Explanation', 'coral'), ('Structure view', 'blue')]):
+        b += _box(896, y, 146, 46, name, [], color)
+    return _figure(1050, h, b, 'Two pipelines in a row. Pipeline 1, data acquisition, turns the biomedical literature into records by paper retrieval, screening and information extraction. '
+                   'The records share one format: mutation, PDB entry and quote. Pipeline 2, mechanism identification, reads a record by keyword extraction, structural verification '
+                   'or agent analysis and returns the mechanism, an explanation and a structure view. The link between the two pipelines is planned, not built')
 
 
 def retrieval_results():
@@ -242,12 +388,23 @@ def _numbered(n, x, y, w, h, title, lines, color, kind='step'):
     return _box(x, y, w, h, title, lines, color, kind) + f'<g class="fl-c-{color}"><circle class="fl-num" cx="{x}" cy="{y}" r="10"/><text class="fl-numt" x="{x}" y="{y + 4}">{n}</text></g>'
 
 
+def _go(x, cy):
+    """The block arrow that carries one panel of a figure into the next."""
+    return f'<path class="hf-go" d="M{x} {cy - 7}h12v-9l15 16-15 16v-9h-12z"/>'
+
+
+def _titled(x, y, w, h, lines, color, kind='data'):
+    """A node whose name takes two bold lines, with nothing under it."""
+    top = y + h / 2 + 5.5 - 9.5 * (len(lines) - 1)
+    return (f'<g class="fl-c-{color}"><rect class="fl-n fl-n-{kind}" x="{x}" y="{y}" width="{w}" height="{h}" rx="9"/>'
+            + ''.join(f'<text class="fl-t" x="{x + 13}" y="{top + 19 * k:.0f}">{_esc(l)}</text>' for k, l in enumerate(lines)) + '</g>')
+
+
 def harness_flow():
     """The harness in three panels: what goes in, the pipeline, what comes out. Inside the pipeline the three steps
     run in order and the third branches on what the quote names; only one branch calls the model."""
     h = 392
-    go = lambda x: f'<path class="hf-go" d="M{x} {h / 2 - 7}h12v-9l15 16-15 16v-9h-12z"/>'
-    b = _panel(0, 226, h, 'Input') + _panel(260, 530, h, 'Pipeline', 'hf-mid') + _panel(824, 226, h, 'Output') + go(229) + go(793)
+    b = _panel(0, 226, h, 'Input') + _panel(260, 530, h, 'Pipeline', 'hf-mid') + _panel(824, 226, h, 'Output') + _go(229, h / 2) + _go(793, h / 2)
     rows = (88, 174, 260)
     for y, node in zip(rows, [('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Evidence', 'a quote or a paper', 'quote', 'gold')]):
         b += _row(10, y, 206, 64, *node)
@@ -279,15 +436,36 @@ def changes_flow():
 
 
 def setup_flow():
-    """The task and its scoring, on the running example: the input of one record, the label a method returns, and
-    the hand-assigned label it is compared with."""
-    body = _box(0, 0, 400, 116, 'Input: one record', ['Quote: “hGH Arg64 interacts with Asp164 and', 'Glu44 of the receptor.”', 'Mutation: D364A · PDB entry: 1A22'], 'gold')
-    body += _box(462, 22, 250, 72, 'Method under test', ['for example, the keyword rule'], 'teal', 'step')
-    body += _box(774, 22, 276, 72, 'Output: a mechanism label', ['electrostatic'], 'indigo')
-    body += _box(0, 152, 400, 72, 'Reference label', ['electrostatic · assigned by hand, hidden from the method'], 'slate')
-    body += _box(774, 152, 276, 72, 'Correct if the two labels match', [], 'green')
-    body += _link(400, 58, 462, 58, 'gold') + _link(712, 58, 774, 58, 'teal') + _link(400, 188, 774, 188, 'slate') + _down(912, 94, 912, 152, 'indigo')
-    return _figure(1050, 228, body, 'A method takes the quote, the mutation and the PDB entry of one record and returns a mechanism label, which is correct if it matches the hand-assigned reference label that the method never sees')
+    """The task and its scoring in four panels: the three inputs of one record, the method under test, the label it
+    returns, and the hand-assigned label that decides whether that label is correct."""
+    h, cy = 296, 152
+    b = (_panel(0, 226, h, 'Input') + _panel(260, 244, h, 'Method', 'hf-mid') + _panel(538, 226, h, 'Output') + _panel(798, 252, h, 'Scoring')
+         + _go(229, cy) + _go(507, cy) + _go(767, cy))
+    for y, node in zip((50, 122, 194), [('Quote', 'one sentence', 'quote', 'gold'), ('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue')]):
+        b += _row(10, y, 206, 60, *node)
+    b += _box(270, cy - 36, 224, 72, 'Method under test', ['for example, the keyword rule'], 'teal', 'step')
+    b += _row(548, cy - 30, 206, 60, 'Mechanism label', 'electrostatic', 'charge', 'indigo')
+    b += _row(808, 44, 232, 56, 'Reference label', 'assigned by hand', 'tag', 'slate') + _down(924, 100, 924, cy - 30, 'slate')
+    b += _row(808, cy - 30, 232, 60, 'Correct?', 'if the two labels match', 'check', 'green')
+    return _figure(1050, h, b, 'The task in four panels. Input: the quote, the mutation and the PDB entry of one record. Method: the method under test, for example the keyword rule. '
+                   'Output: a mechanism label. Scoring: the label is correct if it matches the reference label assigned by hand')
+
+
+def quote_categories():
+    """The 500 records in three categories by what the quote names, one row each: the category, its count and share,
+    and a quote from the dataset with the interaction words marked. A bar of the three shares closes the figure."""
+    cats = [('Explicit', 'One interaction named', 323, 'gold', '“Arg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 …”',
+             'The interaction is directly stated and can be extracted.'),
+            ('Multiple candidates', 'Several interactions named', 83, 'blue', '“… Asp49 forms two <mark>salt bridges</mark> and two <mark>hydrogen bonds</mark> with four conserved TEM-1 residues …”',
+             'Multiple interactions are mentioned. Further analysis is needed to identify the relevant one.'),
+            ('Implicit', 'No interaction type named', 94, 'magenta', '“… hGH Arg64 interacts with Asp164 and Glu44 of the receptor.”',
+             'The interaction type is not explicitly stated and needs to be inferred.')]
+    total = sum(c[2] for c in cats)
+    rows = ''.join(f'<div class="fx-cat fl-c-{color}"><div class="fx-cat-h"><div><strong>{_esc(name)}</strong><span>{_esc(sub)}</span></div>'
+                   f'<div class="fx-cat-n"><b>{n}</b><i>{100 * n / total:.1f}%</i></div></div><div class="fx-cat-q"><q>{quote}</q><span>{_esc(note)}</span></div></div>'
+                   for name, sub, n, color, quote, note in cats)
+    bar = ''.join(f'<i class="fl-c-{color}" style="flex:{n}"></i>' for _, _, n, color, _, _ in cats)
+    return f'<div class="fx-cats">{rows}<div class="fx-cats-bar">{bar}</div><p>Distribution across the {total} quotes.</p></div>'
 
 
 def quote_kinds():
@@ -347,7 +525,7 @@ EXPERIMENTS = {
         (('Single agent', 'One skill, one call per batch'), '21 calls, 4.17M input tokens', '359 (71.8%)'),
         (('Pipeline, no reviewer', 'One agent with the shared rules and the validator'), '21 calls, 3.73M input tokens', '383 (76.6%)'),
         (('Statement rules', 'The quote split into statements, each classed'), '21 calls, 5.21M input tokens', '395 (79.0%)'),
-        (('Keyword + agent', 'Keyword class on one-interaction quotes, the agent elsewhere'), "None; reuses the agent's labels", '412 (82.4%)'),
+        (('Routing without structure check', 'Keyword class on one-interaction quotes, the agent elsewhere'), "None; reuses the agent's labels", '412 (82.4%)'),
         (('Earlier router', 'Adds the structure check; the structure also types quotes that name nothing'), "None; reuses the agent's labels", '410 (82.0%)'),
         (('Evidence router', 'The same, but quotes that name nothing go to the agent'), "None; reuses the agent's labels", '419 (83.8%)')]),
     'analyses': (['Analysis, no model call', 'Result'], [
@@ -435,7 +613,7 @@ def _interval_rows(x, y, w, rows, lo, hi, ticks, label_w, value_room, pitch=44, 
 
 
 SYSTEMS = [('Keyword rule', 63.6, 53.1, 73.1, 318), ('Single agent', 71.8, 63.2, 80.2, 359), ('Pipeline, no reviewer', 76.6, 66.8, 85.8, 383),
-           ('Statement rules', 79.0, 70.3, 86.4, 395), ('Keyword + agent', 82.4, 74.0, 89.7, 412), ('Evidence router', 83.8, 75.3, 90.8, 419)]
+           ('Statement rules', 79.0, 70.3, 86.4, 395), ('Routing without structure check', 82.4, 74.0, 89.7, 412), ('Evidence router', 83.8, 75.3, 90.8, 419)]
 
 
 def systems_chart(only=None, hot='Evidence router'):
@@ -449,16 +627,9 @@ def systems_chart(only=None, hot='Evidence router'):
     return _figure(1050, h + 34, head + body, f'On the first 500 records: {said}; every interval spans about 8 to 10 points either way')
 
 
-def structure_chart():
-    """The structure on the records whose quote names several interactions."""
-    body, h = _hbars(0, 0, 820, 'Correct labels on the 83 records whose quote names several interactions', [('Agent with structure check', 73, '73 of 83', True),
-                     ('Single agent alone', 66, '66 of 83', False)], 83, 260, 120)
-    return _figure(1050, h + 6, body, 'On the 83 records whose quote names several interactions, the agent with the structure check gets 73 right and the single agent alone 66')
-
-
 def differences_chart():
     """Paired differences on the same 500 records: which gaps exclude zero."""
-    data = [('Keyword + agent against the keyword rule', 18.8, 11.8, 27.1), ('Keyword + agent against the single agent', 10.6, -2.6, 22.9),
+    data = [('Routing without structure check against the keyword rule', 18.8, 11.8, 27.1), ('Routing without structure check against the single agent', 10.6, -2.6, 22.9),
             ('Statement rules against the single agent', 7.2, -6.2, 19.6), ('Pipeline, no reviewer, against the single agent', 4.8, -7.4, 16.9),
             ('Evidence router against the earlier router', 1.8, 0.0, 3.9)]
     num = lambda v: f'{v:+.1f}'.replace('-', '−').replace('+0.0', '0.0')
@@ -471,25 +642,38 @@ def differences_chart():
     return _figure(1050, h + 58, head + body + key, 'Paired differences on the first 500: only keyword plus agent against the keyword rule, plus 18.8 points, has an interval above zero')
 
 
-def routes_chart():
-    """The evidence router against the single agent on each route."""
-    routes = [('The quote names one interaction', 'take its class, no model call', 323, 288, 235),
-              ('The quote names several', 'the structure chooses, else the agent', 83, 73, 66),
-              ('The quote names none', 'the agent reads the quote', 94, 58, 58)]
-    x0, span, out, y = 330, 500, '', 46
-    out += '<text class="ch-h" x="0" y="14">Share right on each route</text>'
-    out += ('<g transform="translate(600 9)"><rect class="ch-bar ch-hot" x="0" y="-8" width="16" height="12" rx="3"/><text class="ch-a" x="24" y="3">Evidence router</text>'
-            '<rect class="ch-bar" x="150" y="-8" width="16" height="12" rx="3"/><text class="ch-a" x="174" y="3">Single agent on the same records</text></g>')
-    for name, how, n, router, agent in routes:
-        out += f'<text class="ch-t" x="0" y="{y + 16}">{_esc(name)}</text><text class="ch-a" x="0" y="{y + 35}">{_esc(how)} · {n} records</text>'
-        for k, (cls, v, who) in enumerate((('ch-hot', router, 'Evidence router'), ('', agent, 'Single agent'))):
-            by = y + k * 24
-            out += _bar(x0, by, span * v / n, 20, cls, f'{who}, {name.lower()}: {v} of {n} ({100 * v / n:.1f}%)')
-            out += f'<text class="ch-v" x="{x0 + span * v / n + 9:.1f}" y="{by + 15}">{100 * v / n:.1f}%  ·  {v} of {n}</text>'
-        out += f'<path class="ch-base" d="M{x0} {y - 6}V{y + 50}"/>'
-        y += 74
-    return _figure(1050, y - 14, out, 'The evidence router against the single agent by route: one interaction named 288 against 235 of 323; several named 73 against 66 of 83; '
-                   'none named 58 of 94 for both')
+ROUTES = [('One', 'One interaction named', 'Keyword rule', 'gold', 323, 288, 235),
+          ('Multiple', 'Multiple interactions named', 'Structure check', 'blue', 83, 73, 66),
+          ('None', 'No interaction named', 'LLM agent', 'magenta', 94, 58, 58)]
+"""What the quote names: short name, full name, the method that reads it, colour, records, right by the router, right by the single agent."""
+
+
+def routing_flow():
+    """The question asked of every quote and the three routes it leads to, with the records on each."""
+    h, cy = 284, 156
+    b = _panel(0, 240, h, 'Input') + _panel(274, 776, h, 'Routing', 'hf-mid') + _go(243, cy)
+    b += _row(10, cy - 30, 220, 60, 'Input quote', '500 records', 'quote', 'gold')
+    b += _titled(290, cy - 38, 260, 76, ['How many interaction types', 'are explicitly mentioned?'], 'indigo', 'ask')
+    for y, thumb, (short, _, method, color, n, _, _) in zip((46, 128, 210), ('find', 'complex', 'explain'), ROUTES):
+        b += _link(550, cy, 690, y + 28, color, short.lower()) + _row(690, y, 344, 56, method, f'{n} records', thumb, color)
+    b += _down(900, 184, 900, 210, 'blue', 'not settled')
+    said = '; '.join(f'{short.lower()}, {n} records, {method.lower()}' for short, _, method, _, n, _, _ in ROUTES)
+    return ('<div class="fx-noted">' + _figure(1050, h, b, f'Every input quote is routed by how many interaction types it explicitly mentions: {said}')
+            + '<p>Unresolved cases from the structure check are passed to the LLM agent. If the available evidence is insufficient, the result can be marked as undetermined.</p></div>')
+
+
+def routing_bars():
+    """The evidence router against the single agent on each kind of quote, and the two overall figures under them.
+    Each kind carries the colour of its route in the routing figure as a bar on its left."""
+    groups = ''
+    for _, name, _, color, n, router, agent in ROUTES:
+        pair = ''.join(f'<div class="fx-res-r">{_meter(v, n, hot, f"{who}, {name.lower()}")}</div>' for who, v, hot in (('Evidence router', router, True), ('Single agent', agent, False)))
+        groups += f'<div class="fx-res-g"><div class="fl-c-{color}"><strong>{name}</strong><span>{n} records</span></div><div>{pair}</div></div>'
+    total, router, agent = (sum(r[k] for r in ROUTES) for k in (4, 5, 6))
+    key = '<span class="fx-res-key"><span><i class="sw hot"></i>Evidence router</span><span><i class="sw dim"></i>Single agent</span></span>'
+    return _result('Accuracy by quote complexity', groups,
+                   [('Single agent', f'{100 * agent / total:.1f}%', f'{agent} / {total}', 'dim'), ('Evidence router', f'{100 * router / total:.1f}%', f'{router} / {total}', 'hot'),
+                    ('Improvement', f'{100 * (router - agent) / total:+g} pp', f'{router - agent} additional correct records', 'up')], key=key)
 
 
 def split_chart():
@@ -502,10 +686,47 @@ def split_chart():
                    'pipeline without reviewer 80.5, the single agent 72.8. On the other 177 records the three agents get 124, 123 and 124 right')
 
 
-def statement_chart():
-    """What the quote says about the mutation, from the statement rules."""
-    body, h = _hbars(0, 0, 760, 'Records by what the quote says about the mutation, of 500', [('States a cause', 22, '22', True), ('Proposes a cause', 78, '78', True),
-                     ('Describes a relationship only', 327, '327', False), ('No statement about a mechanism', 73, '73', False)], 360, 270, 60)
-    side = ('<text class="fx-hero" x="800" y="78">100 of 500</text><text class="ch-t" x="800" y="110">records have a quote that states</text>'
-            '<text class="ch-t" x="800" y="132">or proposes a cause</text>')
-    return _figure(1050, h + 6, body + side, 'Of 500 records, 22 quotes state a cause, 78 propose one, 327 only describe a relationship, 73 say nothing about a mechanism')
+def statement_bars():
+    """What the 500 quotes say about the cause: four kinds as bars on one scale, and the two shares they add up to."""
+    kinds = [('States a cause', 22, True), ('Proposes a cause', 78, True), ('Describes a relationship only', 327, False), ('No statement about a mechanism', 73, False)]
+    cause = sum(n for _, n, hot in kinds if hot)
+    return _result('What do the quotes actually tell us?', _rows(kinds, 500),
+                   [('State or propose a cause', f'{cause // 5}%', f'{cause} of 500 records', 'hot'), ('Do not provide a causal explanation', f'{(500 - cause) // 5}%', f'{500 - cause} of 500 records', 'dim')],
+                   tag='Analysis')
+
+
+def overall_bars():
+    """The four systems on the 500 records, the evidence router highlighted, with its three headline figures under the bars."""
+    rows = [(name, n, name == 'Evidence router') for name, _, _, _, n in SYSTEMS if name in ('Keyword rule', 'Single agent', 'Routing without structure check', 'Evidence router')]
+    return _result('Overall mechanism identification accuracy', _rows(rows, 500),
+                   [('Final accuracy', '83.8%', '', 'hot'), ('Improvement over single agent', '+12 pp', '', 'up'), ('Records requiring model calls', '~33%', '', '')])
+
+
+def outcome_cards():
+    """What raised accuracy and what did not, as two cards of named points."""
+    cards = [('What helped', 'up', [('Keyword-based extraction', 'Effective when the interaction is explicitly stated.'),
+                                    ('Structural verification', 'Helps distinguish between multiple candidate interactions.'),
+                                    ('Evidence-based routing', 'Selects methods based on the available information.')]),
+             ('What did not improve accuracy', '', [('Reviewer agent', 'No mechanism labels changed, despite approximately three times the token usage.'),
+                                                    ('Stricter evidence requirements', 'Reduced coverage, leaving 49% of evaluated records unanswered.')])]
+    return '<div class="fx-out">' + ''.join(f'<div class="fx-box"><strong class="{cls}">{head}</strong>' + ''.join(f'<div><b>{_esc(t)}</b><span>{_esc(d)}</span></div>' for t, d in points) + '</div>'
+                                            for head, cls, points in cards) + '</div>'
+
+
+def _points(items):
+    """Numbered points, each a bold statement with a sentence under it."""
+    return '<div class="fx-find">' + ''.join(f'<div><i>{k:02d}</i><p><strong>{_esc(t)}</strong><span>{_esc(d)}</span></p></div>' for k, (t, d) in enumerate(items, 1)) + '</div>'
+
+
+def findings_list():
+    """The three main findings, numbered, each a statement with its reason under it."""
+    return _points([('Simple methods can be effective.', 'When the information is explicitly available, additional LLM reasoning may not be necessary.'),
+                    ('Additional evidence can be more valuable than additional reasoning.', 'Structural information helps resolve ambiguity that may not be resolved from the quote alone.'),
+                    ('Information sufficiency remains a limitation.', 'A more complex agent cannot necessarily compensate for missing evidence.')])
+
+
+def limitations_list():
+    """The limitations of the work, numbered, each a name with what it means under it."""
+    return _points([('Information Sufficiency', 'Not all quotes contain sufficient evidence to explain the underlying mechanism. Additional context from the paper or structural analysis may be needed.'),
+                    ('Paper-Level Evaluation', 'Our quantitative evaluation focuses on individual quotes. Further evaluation is needed to validate mechanism identification at the full-paper level.'),
+                    ('Pipeline Integration', 'Since newly extracted data still requires human validation, the data acquisition and mechanism identification pipelines have not yet been integrated.')])

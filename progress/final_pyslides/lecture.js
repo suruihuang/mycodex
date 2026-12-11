@@ -127,3 +127,30 @@ new MutationObserver(scheduleProgress).observe(root, {childList: true, subtree: 
 addEventListener('scroll', scheduleProgress, {passive: true, capture: true});
 addEventListener('resize', scheduleProgress);
 scheduleProgress();
+
+// Leaving for the animated demo and coming back. The link to the demo records where the talk stands: the address,
+// which holds the step in presentation mode, and the scroll position, which is all there is when reading. The demo's
+// "Slides" link returns to that address, and the scroll position is put back once the lines are on the page.
+const RETURN_KEY = 'mutmech-slides-return';
+addEventListener('click', event => {
+  if (event.target.closest?.('a.fx-demo')) sessionStorage.setItem(RETURN_KEY, JSON.stringify({href: location.href, y: scrollY}));
+}, {capture: true});
+
+const leftAt = (() => { try { return JSON.parse(sessionStorage.getItem(RETURN_KEY) || 'null'); } catch { return null; } })();
+if (leftAt && leftAt.href === location.href) {
+  sessionStorage.removeItem(RETURN_KEY);
+  const started = performance.now();
+  let touched = false;
+  for (const kind of ['wheel', 'keydown', 'pointerdown', 'touchstart']) addEventListener(kind, () => { touched = true; }, {once: true, passive: true, capture: true});
+  // the page grows as the lines and figures arrive; scroll as soon as it is tall enough, and once more after the
+  // figures have settled, unless the reader has moved in the meantime
+  const restore = () => {
+    if (touched) return;
+    if (document.documentElement.scrollHeight - innerHeight >= leftAt.y - 2) {
+      scrollTo(0, leftAt.y);
+      document.documentElement.dataset.returned = String(leftAt.y);
+      setTimeout(() => { if (!touched) scrollTo(0, leftAt.y); }, 500);
+    } else if (performance.now() - started < 5000) requestAnimationFrame(restore);
+  };
+  requestAnimationFrame(restore);
+}
